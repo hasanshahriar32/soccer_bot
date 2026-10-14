@@ -103,9 +103,9 @@ def serial_drain_thread():
 threading.Thread(target=serial_drain_thread, daemon=True).start()
 
 def send_to_arduino(char_cmd):
-    """Sends a clean single-character command ('F', 'B', 'L', 'R', 'S') to Arduino."""
+    """Sends a clean single-character command ('F', 'B', 'L', 'R', 'S', '1'-'5') to Arduino."""
     global last_cmd_sent, ser
-    if char_cmd not in ['F', 'B', 'L', 'R', 'S']:
+    if char_cmd not in ['F', 'B', 'L', 'R', 'S', '1', '2', '3', '4', '5']:
         return
 
     # Deduplicate repeated identical motion commands, but always allow 'S'
@@ -144,7 +144,7 @@ def handle_client(conn, addr):
                 if not line:
                     continue
 
-                if line in ['F', 'B', 'L', 'R', 'S']:
+                if line in ['F', 'B', 'L', 'R', 'S', '1', '2', '3', '4', '5']:
                     send_to_arduino(line)
                 elif line.startswith('SET:'):
                     try:

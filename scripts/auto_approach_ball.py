@@ -84,7 +84,8 @@ class BallApproachController(Node):
             self.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
             self.sock.settimeout(3.0)
             self.sock.connect((PI_IP, PI_MOTOR_PORT))
-            self.get_logger().info(f"Connected to Pi Motor Server at {PI_IP}:{PI_MOTOR_PORT}!")
+            self.sock.sendall(b"3\n")
+            self.get_logger().info(f"Connected to Pi Motor Server at {PI_IP}:{PI_MOTOR_PORT} (Medium Torque Set)!")
         except Exception as e:
             self.get_logger().error(f"Failed to connect to motor server: {e}")
             self.sock = None
@@ -181,7 +182,7 @@ class BallApproachController(Node):
 
             # Step 1: Heading Alignment Check
             if abs(by) > LATERAL_TOLERANCE_M:
-                turn_dur = 0.16 # Calibrated 160ms spin pulse to overcome inertia
+                turn_dur = 0.26 if abs(by) > 0.08 else 0.18  # Adaptive turn pulse duration
                 if by > 0:
                     print(f"  ↪️ Ball is Left (+{by*100:.1f}cm) -> Nudging Left ({int(turn_dur*1000)}ms)...")
                     self.send_motor_pulse('L', turn_dur)

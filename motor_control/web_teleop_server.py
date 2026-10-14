@@ -183,10 +183,14 @@ def motor_client_worker():
                 sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
                 sock.settimeout(2.0)
                 sock.connect((PI_IP, PI_MOTOR_PORT))
+                try:
+                    sock.sendall(b"3\n")
+                except Exception:
+                    pass
                 with state.lock:
                     state.sock = sock
                     state.wifi_connected = True
-                print(f"[MOTOR CLIENT] Connected to Pi Motor Server at {PI_IP}:{PI_MOTOR_PORT}!", flush=True)
+                print(f"[MOTOR CLIENT] Connected to Pi Motor Server at {PI_IP}:{PI_MOTOR_PORT} (Medium torque set)!", flush=True)
             except Exception:
                 with state.lock:
                     state.sock = None
@@ -303,7 +307,7 @@ def autopilot_loop():
 
         # Step 1: Heading Alignment Check
         if abs(by) > LATERAL_TOLERANCE_M:
-            turn_dur = 0.16  # Calibrated 160ms spin pulse to overcome inertia
+            turn_dur = 0.26 if abs(by) > 0.08 else 0.18  # Adaptive turn pulse duration
             if by > 0:
                 with state.lock:
                     state.autopilot_status = f"🔄 ALIGNING LEFT (Y={by*100:+.1f}cm, θ={bearing_deg:+.1f}°)"
