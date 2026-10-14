@@ -79,6 +79,7 @@ class RobotState:
         self.ball_y = 0.0
         self.ball_dist = -1.0
         self.ball_time = 0.0
+        self.ros2_ball_time = 0.0
         self.ball_tracked = False
         
         # Autopilot State
@@ -208,6 +209,13 @@ def motor_client_worker():
 
 threading.Thread(target=motor_client_worker, daemon=True).start()
 
+motor_cmd_lock = threading.Lock()
+
+TARGET_DIST_MIN = 0.255    # 25.5 cm
+TARGET_DIST_MAX = 0.285    # 28.5 cm
+TARGET_DIST_IDEAL = 0.270  # 27.0 cm ideal pickup position
+LATERAL_TOLERANCE_M = 0.035  # +/- 3.5 cm center corridor
+
 def send_motor_command(action, speed=None):
     with state.lock:
         state.current_action = action
@@ -220,48 +228,111 @@ def send_motor_command(action, speed=None):
 
     if sock:
         try:
-            sock.sendall(pkt.encode('utf-8'))
+            with motor_cmd_lock:
+                sock.sendall(pkt.encode('utf-8'))
         except Exception as e:
             print(f"[MOTOR SEND ERR] {e}", flush=True)
             with state.lock:
                 state.sock = None
                 state.wifi_connected = False
 
+def send_motor_pulse(action, duration_sec):
+    """Sends a calibrated directional pulse to overcome static friction, then stops."""
+    send_motor_command(action)
+    start_t = time.time()
+    while time.time() - start_t < duration_sec:
+        if not state.autopilot_active:
+            send_motor_command('S')
+            return False
+        time.sleep(0.02)
+    send_motor_command('S')
+    return True
+
+def interruptible_sleep(duration_sec):
+    """Sleeps for duration_sec while checking if autopilot was cancelled."""
+    start_t = time.time()
+    while time.time() - start_t < duration_sec:
+        if not state.autopilot_active:
+            return False
+        time.sleep(0.03)
+    return True
+
 # ====================================================================
-# AUTOPILOT / AUTONOMOUS BALL CHASER LOOP
+# AUTOPILOT / PRECISION PULSE BALL APPROACH (WHEEL SUBSYSTEM)
 # ====================================================================
 def autopilot_loop():
+    consecutive_in_zone = 0
     while True:
-        if state.autopilot_active:
-            now = time.time()
-            with state.lock:
-                tracked = (now - state.ball_time) < 1.2 and state.ball_dist > 0
-                dist = state.ball_dist
-                lat = state.ball_y
+        if not state.autopilot_active:
+            consecutive_in_zone = 0
+            time.sleep(0.08)
+            continue
 
-            if tracked:
-                if dist <= 0.35:
-                    send_motor_command('S')
-                    with state.lock:
-                        state.autopilot_status = f"🎯 BALL REACHED ({dist:.2f}m)! READY FOR PICKUP"
-                else:
-                    if lat > 0.12:
-                        send_motor_command('L')
-                        with state.lock:
-                            state.autopilot_status = f"🔄 ALIGNING: Turning Left (Dist: {dist:.2f}m)"
-                    elif lat < -0.12:
-                        send_motor_command('R')
-                        with state.lock:
-                            state.autopilot_status = f"🔄 ALIGNING: Turning Right (Dist: {dist:.2f}m)"
-                    else:
-                        send_motor_command('F')
-                        with state.lock:
-                            state.autopilot_status = f"🚀 APPROACHING: Driving to Ball ({dist:.2f}m)"
-            else:
+        now = time.time()
+        with state.lock:
+            tracked = (now - state.ball_time) < 1.4 and state.ball_dist > 0.05
+            bx = state.ball_x
+            by = state.ball_y
+            bdist = state.ball_dist
+
+        if not tracked:
+            consecutive_in_zone = 0
+            send_motor_command('S')
+            with state.lock:
+                state.autopilot_status = "🔍 SEARCHING: Waiting for ball tracking lock..."
+            interruptible_sleep(0.4)
+            continue
+
+        bearing_deg = math.degrees(math.atan2(by, max(0.01, bx)))
+        gap_m = bx - TARGET_DIST_IDEAL
+
+        # Check if inside target pickup zone
+        if TARGET_DIST_MIN <= bx <= TARGET_DIST_MAX and abs(by) <= LATERAL_TOLERANCE_M:
+            consecutive_in_zone += 1
+            if consecutive_in_zone >= 2:
                 send_motor_command('S')
                 with state.lock:
-                    state.autopilot_status = "🔍 SEARCHING: No Ball In Sight..."
-        time.sleep(0.08)
+                    state.autopilot_status = f"🎯 IN PICKUP RANGE (X={bx*100:.1f}cm, Y={by*100:+.1f}cm)! STOPPED FOR BALL PICKUP"
+                interruptible_sleep(0.8)
+                continue
+            else:
+                interruptible_sleep(0.2)
+                continue
+        else:
+            consecutive_in_zone = 0
+
+        # Step 1: Heading Alignment Check
+        if abs(by) > LATERAL_TOLERANCE_M:
+            turn_dur = 0.16  # Calibrated 160ms spin pulse to overcome inertia
+            if by > 0:
+                with state.lock:
+                    state.autopilot_status = f"🔄 ALIGNING LEFT (Y={by*100:+.1f}cm, θ={bearing_deg:+.1f}°)"
+                send_motor_pulse('L', turn_dur)
+            else:
+                with state.lock:
+                    state.autopilot_status = f"🔄 ALIGNING RIGHT (Y={by*100:+.1f}cm, θ={bearing_deg:+.1f}°)"
+                send_motor_pulse('R', turn_dur)
+            interruptible_sleep(0.65)  # Allow complete settling and fresh sensor reading
+            continue
+
+        # Step 2: Distance Adjustment Check
+        if bx > TARGET_DIST_MAX:
+            if gap_m > 0.08:
+                pulse_s = 0.45  # 450ms forward pulse (~3-4 cm advance)
+            elif gap_m > 0.04:
+                pulse_s = 0.32  # 320ms forward pulse (~2-3 cm advance)
+            else:
+                pulse_s = 0.20  # 200ms forward creep pulse (~1-1.5 cm advance)
+
+            with state.lock:
+                state.autopilot_status = f"🚀 ADVANCING: {int(pulse_s*1000)}ms pulse (X={bx*100:.1f}cm, Gap={gap_m*100:+.1f}cm)"
+            send_motor_pulse('F', pulse_s)
+            interruptible_sleep(0.65)  # Settling pause for fresh sensor reading
+        elif bx < TARGET_DIST_MIN:
+            with state.lock:
+                state.autopilot_status = f"⬇️ BACKING: Overshot slightly (X={bx*100:.1f}cm)"
+            send_motor_pulse('B', 0.20)
+            interruptible_sleep(0.65)
 
 threading.Thread(target=autopilot_loop, daemon=True).start()
 
@@ -317,7 +388,8 @@ def ros2_subscriber_worker():
                 state.ball_y = msg.y
                 state.ball_dist = msg.z
                 state.ball_time = time.time()
-                state.ball_tracked = (msg.z > 0)
+                state.ros2_ball_time = time.time()
+                state.ball_tracked = (msg.z > 0.05)
 
         def scan_cb(msg: LaserScan):
             with state.lock:
@@ -420,11 +492,19 @@ def ball_bridge_worker():
                 try:
                     data = json.loads(line)
                     if data.get('type') == 'ball':
+                        dist_m = float(data.get('x', 0.0))
+                        bearing_deg = float(data.get('z', 0.0))
+                        bearing_rad = math.radians(bearing_deg)
+                        bx = dist_m * math.cos(bearing_rad)
+                        by = dist_m * math.sin(bearing_rad)
                         with state.lock:
-                            state.ball_dist = float(data.get('x', 0.0))
-                            state.ball_y = float(data.get('y', 0.0))
-                            state.ball_x = float(data.get('x', 0.0))
-                            state.ball_time = time.time()
+                            ros2_fresh = (time.time() - getattr(state, 'ros2_ball_time', 0.0)) < 0.8
+                            if not ros2_fresh and dist_m > 0.05:
+                                state.ball_dist = dist_m
+                                state.ball_x = bx
+                                state.ball_y = by
+                                state.ball_time = time.time()
+                                state.ball_tracked = True
                 except Exception:
                     pass
             sock.close()
@@ -1258,8 +1338,15 @@ HTML_PAGE = """<!DOCTYPE html>
       if (autopilotActive && action !== 'S') {
         autopilotActive = false;
         const btn = document.getElementById('autopilotBtn');
-        btn.classList.remove('active');
-        btn.innerHTML = '<span>⚽</span> <span>START BALL AUTOPILOT</span>';
+        if (btn) {
+          btn.classList.remove('active');
+          btn.innerHTML = '<span>⚽</span> <span>START BALL AUTOPILOT</span>';
+        }
+        fetch('/api/autopilot', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({active: false})
+        });
       }
       fetch('/api/drive', {
         method: 'POST',
@@ -1336,7 +1423,8 @@ HTML_PAGE = """<!DOCTYPE html>
           if (ball) {
             if (data.ball_tracked) {
               ball.className = 'mini-badge badge-tracked';
-              ball.innerText = `⚽ ${data.dist.toFixed(2)}m (${data.bearing > 0 ? '+' : ''}${data.bearing.toFixed(1)}°)`;
+              const bx = (typeof data.ball_x === 'number' && data.ball_x > 0) ? data.ball_x : data.dist;
+              ball.innerText = `⚽ X:${bx.toFixed(2)}m (${data.bearing > 0 ? '+' : ''}${data.bearing.toFixed(1)}°)`;
             } else {
               ball.className = 'mini-badge badge-searching';
               ball.innerText = '⚽ SEARCHING...';
@@ -1364,8 +1452,21 @@ HTML_PAGE = """<!DOCTYPE html>
             poseEl.innerText = `θ: ${ryaw > 0 ? '+' : ''}${ryaw.toFixed(1)}° | X: ${rx > 0 ? '+' : ''}${rx.toFixed(2)}m Y: ${ry > 0 ? '+' : ''}${ry.toFixed(2)}m`;
           }
 
-          // Autopilot Status
+          // Autopilot Status Text & Button Sync
           document.getElementById('autopilotStatus').innerText = data.autopilot_status;
+          if (data.autopilot_active !== undefined && data.autopilot_active !== autopilotActive) {
+            autopilotActive = data.autopilot_active;
+            const btn = document.getElementById('autopilotBtn');
+            if (btn) {
+              if (autopilotActive) {
+                btn.classList.add('active');
+                btn.innerHTML = '<span>⏹️</span> <span>STOP AUTOPILOT</span>';
+              } else {
+                btn.classList.remove('active');
+                btn.innerHTML = '<span>⚽</span> <span>START BALL AUTOPILOT</span>';
+              }
+            }
+          }
 
           // Robotic Arm Telemetry
           if (data.arm_base !== undefined) {
@@ -1573,8 +1674,10 @@ class TeleopHandler(BaseHTTPRequestHandler):
             self.end_headers()
             with state.lock:
                 now = time.time()
-                tracked = (now - state.ball_time) < 1.2 and state.ball_dist > 0
+                tracked = (now - state.ball_time) < 1.4 and state.ball_dist > 0.05
                 dist = state.ball_dist if tracked else 0.0
+                bx = state.ball_x if tracked else 0.0
+                by = state.ball_y if tracked else 0.0
                 fwd = max(0.01, state.ball_x)
                 bearing = math.degrees(math.atan2(state.ball_y, fwd)) if tracked else 0.0
                 resp = {
@@ -1582,6 +1685,8 @@ class TeleopHandler(BaseHTTPRequestHandler):
                     "current_action": state.current_action,
                     "ball_tracked": tracked,
                     "dist": float(dist),
+                    "ball_x": float(bx),
+                    "ball_y": float(by),
                     "bearing": float(bearing),
                     "autopilot_active": state.autopilot_active,
                     "autopilot_status": state.autopilot_status,
@@ -1614,6 +1719,11 @@ class TeleopHandler(BaseHTTPRequestHandler):
         if self.path == '/api/drive':
             act = data.get('action', 'S')
             spd = data.get('speed', state.speed)
+            if act != 'S':
+                with state.lock:
+                    if state.autopilot_active:
+                        state.autopilot_active = False
+                        state.autopilot_status = "IDLE (Manual Override)"
             send_motor_command(act, spd)
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')
