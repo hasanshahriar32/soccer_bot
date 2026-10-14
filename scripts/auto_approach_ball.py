@@ -15,6 +15,8 @@ import sys
 import time
 import math
 import socket
+import threading
+import json
 import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import Point
@@ -41,6 +43,40 @@ class BallApproachController(Node):
         # Connect to Motor Server on Pi
         self.sock = None
         self.connect_motors()
+
+        # Resilient AI Stream fallback from Pi Port 8001
+        self.ai_thread = threading.Thread(target=self.ai_stream_worker, daemon=True)
+        self.ai_thread.start()
+
+    def ai_stream_worker(self):
+        while rclpy.ok():
+            try:
+                s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+                s.settimeout(5.0)
+                s.connect((PI_IP, 8001))
+                f = s.makefile('r', encoding='utf-8', errors='ignore')
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        data = json.loads(line)
+                        if data.get('type') == 'ball':
+                            if (time.time() - self.last_ball_time) > 0.8:
+                                dist_m = float(data.get('x', 0.0))
+                                bearing_deg = float(data.get('z', 0.0))
+                                bearing_rad = math.radians(bearing_deg)
+                                if dist_m > 0.05:
+                                    self.ball_dist = dist_m
+                                    self.ball_x = dist_m * math.cos(bearing_rad)
+                                    self.ball_y = dist_m * math.sin(bearing_rad)
+                                    self.last_ball_time = time.time()
+                    except Exception:
+                        pass
+                s.close()
+            except Exception:
+                time.sleep(1.0)
 
     def connect_motors(self):
         try:

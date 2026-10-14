@@ -141,10 +141,11 @@ class BallTrackerNode(Node):
                             data = json.loads(line)
                             if data.get('type') == 'ball':
                                 self.process_ai_detection(data)
-                        except Exception:
-                            pass
+                        except Exception as err:
+                            self.get_logger().warn(f"Failed to process AI detection line: {err}")
                 s.close()
-            except Exception:
+            except Exception as e:
+                self.get_logger().warn(f"AI bridge connection error: {e}")
                 time.sleep(1.0)
 
     def process_ai_detection(self, data):

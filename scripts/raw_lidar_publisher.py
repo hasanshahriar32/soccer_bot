@@ -59,7 +59,12 @@ class RawLidarPublisher(Node):
                 sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
                 sock.settimeout(5.0)
                 sock.connect((self.pi_ip, self.port))
-                self.get_logger().info(f"Connected to Lidar Stream at {self.pi_ip}:{self.port} successfully (720-point high-density mode)!")
+                # Send YDLidar START-SCAN command (0xA5 0x60)
+                try:
+                    sock.sendall(b'\xa5\x60')
+                except Exception as e:
+                    self.get_logger().warn(f"Failed to send start scan command: {e}")
+                self.get_logger().info(f"Connected to Lidar Stream at {self.pi_ip}:{self.port} and started scan (720-point mode)!")
                 
                 buffer = b''
                 while self.running:
