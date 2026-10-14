@@ -464,8 +464,8 @@ def main():
                     cv2.putText(display_img, text, (x1 + 5, text_y),
                                 cv2.FONT_HERSHEY_SIMPLEX, font_scale, (255, 255, 255), thickness, cv2.LINE_AA)
 
-                    # Select primary detection (highest confidence) for targeting
-                    if primary_detection is None or sc > primary_detection[3]:
+                    # Select primary detection: prioritize the closest target for approach and pickup
+                    if primary_detection is None or distance_in_meters < primary_detection[0]:
                         primary_detection = (distance_in_meters, pixel_offset, angle_offset_deg, sc, label_name)
 
             # Publish primary detection to ROS 2 topics

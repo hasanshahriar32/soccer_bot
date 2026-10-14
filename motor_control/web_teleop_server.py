@@ -486,7 +486,7 @@ def ball_bridge_worker():
         try:
             sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-            sock.settimeout(5.0)
+            sock.settimeout(30.0)
             sock.connect((PI_IP, 8001))
             f = sock.makefile('r', encoding='utf-8', errors='ignore')
             for line in f:

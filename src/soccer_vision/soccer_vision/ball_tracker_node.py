@@ -128,7 +128,10 @@ class BallTrackerNode(Node):
                 self.get_logger().info(f"Connected to Pi YOLOv8 AI Stream at {self.pi_ip}:8001!")
                 buf = ""
                 while rclpy.ok():
-                    chunk = s.recv(4096)
+                    try:
+                        chunk = s.recv(4096)
+                    except socket.timeout:
+                        continue
                     if not chunk:
                         break
                     buf += chunk.decode('utf-8', errors='ignore')
