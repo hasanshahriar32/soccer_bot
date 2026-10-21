@@ -23,7 +23,23 @@ from rclpy.node import Node
 from rclpy.qos import QoSProfile, DurabilityPolicy, ReliabilityPolicy
 from geometry_msgs.msg import PoseStamped, Point
 from nav_msgs.msg import OccupancyGrid, Path
+from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Float32
+
+
+def discover_pi_ip():
+    candidates = ["192.168.0.135", "10.127.69.146", "10.61.32.146"]
+    for ip in candidates:
+        try:
+            s = socket.socket()
+            s.settimeout(0.25)
+            if s.connect_ex((ip, 22)) == 0 or s.connect_ex((ip, 8765)) == 0:
+                s.close()
+                return ip
+            s.close()
+        except Exception:
+            pass
+    return "192.168.0.135"
 
 
 def euler_from_quaternion(x, y, z, w):
@@ -52,6 +68,7 @@ class PiScreenStreamerNode(Node):
         self.path_sub = self.create_subscription(Path, '/robot_trajectory', self.path_callback, 10)
         self.yaw_sub = self.create_subscription(Float32, '/phone_imu/yaw', self.yaw_callback, 10)
         self.ball_sub = self.create_subscription(Point, '/ball_position', self.ball_callback, 10)
+        self.scan_sub = self.create_subscription(LaserScan, '/scan', self.scan_callback, 10)
 
         # State
         self.lock = threading.Lock()
@@ -60,10 +77,13 @@ class PiScreenStreamerNode(Node):
         self.latest_yaw = 0.0
         self.latest_ball = {'detected': False, 'x': 0.0, 'y': 0.0, 'dist': 0.0}
         self.latest_ball_time = 0.0
+        self.latest_scan = []
+        self.latest_scan_count = 0
         self.latest_map_packet = None
         self.has_new_map = False
+        self.last_map_broadcast_time = 0.0
 
-        self.declare_parameter('pi_ip', '10.127.69.146')
+        self.declare_parameter('pi_ip', discover_pi_ip())
         self.pi_ip = self.get_parameter('pi_ip').get_parameter_value().string_value
 
         self.tcp_clients = []
@@ -165,6 +185,24 @@ class PiScreenStreamerNode(Node):
             else:
                 self.latest_ball = {'detected': False, 'x': 0.0, 'y': 0.0, 'dist': 0.0}
 
+    def scan_callback(self, msg: LaserScan):
+        try:
+            n = len(msg.ranges)
+            if n == 0:
+                return
+            step = max(1, n // 180)
+            pts = []
+            for i in range(0, n, step):
+                r = msg.ranges[i]
+                if 0.08 <= r <= 6.0 and not math.isinf(r) and not math.isnan(r):
+                    a = msg.angle_min + i * msg.angle_increment
+                    pts.append([round(r * math.cos(a), 2), round(r * math.sin(a), 2)])
+            with self.lock:
+                self.latest_scan = pts
+                self.latest_scan_count = len(pts)
+        except Exception as e:
+            pass
+
     def run_tcp_server(self):
         server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -209,12 +247,16 @@ class PiScreenStreamerNode(Node):
             pose = self.latest_pose
             path = self.latest_path
             phone_yaw = self.latest_yaw
+            scan_pts = list(self.latest_scan)
+            scan_cnt = self.latest_scan_count
             new_map = self.has_new_map
             map_pkt = self.latest_map_packet
             self.has_new_map = False
 
-        # 1. Send map update if new map arrived
-        if new_map and map_pkt:
+        # 1. Send map update if new map arrived or periodic keepalive
+        now = time.time()
+        if (new_map or (now - self.last_map_broadcast_time > 3.0)) and map_pkt:
+            self.last_map_broadcast_time = now
             dead_clients = []
             for c in active_clients:
                 if not self.send_packet_to_client(c, map_pkt):
@@ -237,6 +279,8 @@ class PiScreenStreamerNode(Node):
             'pose': pose,
             'path': path,
             'phone_yaw': phone_yaw,
+            'scan': scan_pts,
+            'scan_count': scan_cnt,
             'ball': ball_data,
             'stamp': time.time()
         }
