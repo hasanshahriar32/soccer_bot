@@ -114,6 +114,7 @@ def main():
     print(f" Connecting to Robot Motor Server at {PI_IP}:{MOTOR_PORT}...")
 
     sock = None
+    running = True
     first_attempt = True
     while sock is None and running:
         target_ip = discover_pi_ip()
