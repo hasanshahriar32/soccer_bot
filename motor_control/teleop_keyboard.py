@@ -114,15 +114,27 @@ def main():
     print(f" Connecting to Robot Motor Server at {PI_IP}:{MOTOR_PORT}...")
 
     sock = None
-    try:
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        sock.settimeout(4.0)
-        sock.connect((PI_IP, MOTOR_PORT))
-        sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-        print(" [STATUS] \033[92m● CONNECTED TO MOTORS\033[0m")
-    except Exception as e:
-        print(f" [ERROR] Could not connect to motor server: {e}")
-        return
+    first_attempt = True
+    while sock is None and running:
+        target_ip = discover_pi_ip()
+        try:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(3.0)
+            sock.connect((target_ip, MOTOR_PORT))
+            sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            print(f"\n [STATUS] \033[92m● CONNECTED TO MOTORS at {target_ip}:{MOTOR_PORT}\033[0m")
+        except Exception:
+            if first_attempt:
+                print(f" [WAITING] Motor server not reachable yet at {target_ip}:{MOTOR_PORT}. Auto-retrying...", flush=True)
+                first_attempt = False
+            else:
+                print(".", end="", flush=True)
+            sock = None
+            # Check for quit key while waiting
+            key = read_key(timeout=2.0)
+            if key in ('Q', 'ESC'):
+                print("\n [!] Quitting teleop.")
+                return
 
     print("-" * 64)
     print("  MOVEMENT CONTROLS:               SPEED / ARM CONTROLS:")
