@@ -86,6 +86,7 @@ class PiScreenHUD:
         self.path_points = []
         self.scan_points = []
         self.scan_count = 0
+        self.soccer_stage = "IDLE"
         self.ball_data = {'detected': False, 'x': 0.0, 'y': 0.0, 'dist': 0.0}
         self.last_packet_time = 0.0
 
@@ -190,6 +191,7 @@ class PiScreenHUD:
                 self.path_points = packet.get('path', [])
                 self.scan_points = packet.get('scan', [])
                 self.scan_count = packet.get('scan_count', len(self.scan_points))
+                self.soccer_stage = str(packet.get('stage', 'IDLE'))
                 self.ball_data = packet.get('ball', {'detected': False})
         elif p_type == 'map':
             try:
@@ -255,6 +257,7 @@ class PiScreenHUD:
             with self.lock:
                 rx, ry, ryaw = self.robot_x, self.robot_y, self.robot_yaw
                 pyaw = self.phone_yaw
+                stage = getattr(self, 'soccer_stage', 'IDLE')
                 path = list(self.path_points)
                 scans = list(self.scan_points)
                 scan_cnt = self.scan_count
@@ -448,6 +451,20 @@ class PiScreenHUD:
 
             # Motors status
             screen.blit(font_main.render("● MOTORS: READY", True, COLOR_CONNECTED), (MAP_VIEW_W + 10, y_off))
+            y_off += 16
+
+            # Match & Autopilot Stage
+            if stage == "VICTORY":
+                stg_col = (255, 215, 0)
+            elif stage in ["AUTO_PICKUP", "ATTACK_GOAL", "STRIKE_GOAL"]:
+                stg_col = (0, 229, 255)
+            elif stage in ["CHASING", "ALIGNING", "LOCKED_IN_RANGE"]:
+                stg_col = COLOR_CONNECTED
+            elif stage == "SEARCHING":
+                stg_col = (255, 214, 0)
+            else:
+                stg_col = TEXT_MUTED
+            screen.blit(font_main.render(f"● STAGE: {stage[:11]}", True, stg_col), (MAP_VIEW_W + 10, y_off))
 
             # Bottom Status Bar (Connection & Network)
             y_off = SCREEN_H - 32

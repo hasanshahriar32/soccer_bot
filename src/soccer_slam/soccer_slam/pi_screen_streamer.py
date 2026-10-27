@@ -24,7 +24,7 @@ from rclpy.qos import QoSProfile, DurabilityPolicy, ReliabilityPolicy
 from geometry_msgs.msg import PoseStamped, Point
 from nav_msgs.msg import OccupancyGrid, Path
 from sensor_msgs.msg import LaserScan
-from std_msgs.msg import Float32
+from std_msgs.msg import Float32, String
 
 
 def discover_pi_ip():
@@ -69,12 +69,14 @@ class PiScreenStreamerNode(Node):
         self.yaw_sub = self.create_subscription(Float32, '/phone_imu/yaw', self.yaw_callback, 10)
         self.ball_sub = self.create_subscription(Point, '/ball_position', self.ball_callback, 10)
         self.scan_sub = self.create_subscription(LaserScan, '/scan', self.scan_callback, 10)
+        self.stage_sub = self.create_subscription(String, '/soccer_stage', self.stage_callback, 10)
 
         # State
         self.lock = threading.Lock()
         self.latest_pose = {'x': 0.0, 'y': 0.0, 'yaw_deg': 0.0}
         self.latest_path = []
         self.latest_yaw = 0.0
+        self.latest_stage = "IDLE"
         self.latest_ball = {'detected': False, 'x': 0.0, 'y': 0.0, 'dist': 0.0}
         self.latest_ball_time = 0.0
         self.latest_scan = []
@@ -185,6 +187,10 @@ class PiScreenStreamerNode(Node):
             else:
                 self.latest_ball = {'detected': False, 'x': 0.0, 'y': 0.0, 'dist': 0.0}
 
+    def stage_callback(self, msg: String):
+        with self.lock:
+            self.latest_stage = str(msg.data)
+
     def scan_callback(self, msg: LaserScan):
         try:
             n = len(msg.ranges)
@@ -247,6 +253,7 @@ class PiScreenStreamerNode(Node):
             pose = self.latest_pose
             path = self.latest_path
             phone_yaw = self.latest_yaw
+            stage = self.latest_stage
             scan_pts = list(self.latest_scan)
             scan_cnt = self.latest_scan_count
             new_map = self.has_new_map
@@ -282,6 +289,7 @@ class PiScreenStreamerNode(Node):
             'scan': scan_pts,
             'scan_count': scan_cnt,
             'ball': ball_data,
+            'stage': stage,
             'stamp': time.time()
         }
 

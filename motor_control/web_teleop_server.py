@@ -39,6 +39,7 @@ try:
     from sensor_msgs.msg import Image as RosImage, LaserScan
     from geometry_msgs.msg import Point as RosPoint, PoseStamped
     from nav_msgs.msg import OccupancyGrid
+    from std_msgs.msg import String as RosString
     from cv_bridge import CvBridge
     HAS_ROS2 = True
 except ImportError:
@@ -82,8 +83,10 @@ class RobotState:
         self.ros2_ball_time = 0.0
         self.ball_tracked = False
         
-        # Autopilot State
+        # Autopilot & Match State
         self.autopilot_active = False
+        self.match_mode = False
+        self.soccer_stage = "IDLE"
         self.autopilot_status = "IDLE (Manual Mode)"
         
         # Camera Frame
@@ -278,11 +281,13 @@ def autopilot_loop():
             bx = state.ball_x
             by = state.ball_y
             bdist = state.ball_dist
+            is_match = state.match_mode
 
         if not tracked:
             consecutive_in_zone = 0
             send_motor_command('S')
             with state.lock:
+                state.soccer_stage = "SEARCHING"
                 state.autopilot_status = "🔍 SEARCHING: Waiting for ball tracking lock..."
             interruptible_sleep(0.4)
             continue
@@ -295,10 +300,68 @@ def autopilot_loop():
             consecutive_in_zone += 1
             if consecutive_in_zone >= 2:
                 send_motor_command('S')
-                with state.lock:
-                    state.autopilot_status = f"🎯 IN PICKUP RANGE (X={bx*100:.1f}cm, Y={by*100:+.1f}cm)! STOPPED FOR BALL PICKUP"
-                interruptible_sleep(0.8)
-                continue
+                if not is_match:
+                    with state.lock:
+                        state.soccer_stage = "LOCKED_IN_RANGE"
+                        state.autopilot_status = f"🎯 IN PICKUP RANGE (X={bx*100:.1f}cm, Y={by*100:+.1f}cm)! STOPPED FOR BALL PICKUP"
+                    interruptible_sleep(0.8)
+                    continue
+                else:
+                    # =======================================================
+                    # FULL MATCH AUTONOMOUS PICKUP & GOAL STRIKE PIPELINE
+                    # =======================================================
+                    with state.lock:
+                        state.soccer_stage = "AUTO_PICKUP"
+                        state.autopilot_status = "🦾 IN RANGE! Executing Auto-Pickup Claw sequence..."
+                    print("[SOCCER MATCH] In pickup range! Triggering Auto-Pickup...", flush=True)
+
+                    # 1. Lower, grab ball, and lift arm
+                    send_arm_command({"action": "pickup"}, timeout=12.0)
+                    if not interruptible_sleep(0.8):
+                        continue
+
+                    # 2. Advance toward goal carrying ball
+                    with state.lock:
+                        state.soccer_stage = "ATTACK_GOAL"
+                        state.autopilot_status = "🚀 BALL SECURED! Advancing toward goal..."
+                    print("[SOCCER MATCH] Ball secured! Advancing to goal...", flush=True)
+
+                    send_motor_pulse('F', 2.2)
+                    if not interruptible_sleep(0.5):
+                        continue
+
+                    # 3. Strike and release ball into goal
+                    with state.lock:
+                        state.soccer_stage = "STRIKE_GOAL"
+                        state.autopilot_status = "💥 GOAL STRIKE! Releasing ball into net..."
+                    print("[SOCCER MATCH] Releasing ball into goal net...", flush=True)
+
+                    send_arm_command({"action": "open"}, timeout=3.0)
+                    if not interruptible_sleep(0.6):
+                        continue
+
+                    # Back up 20 cm
+                    send_motor_pulse('B', 0.6)
+                    if not interruptible_sleep(0.4):
+                        continue
+
+                    # Return arm to HOME
+                    send_arm_command({"action": "home"}, timeout=5.0)
+
+                    # 4. VICTORY CELEBRATION
+                    with state.lock:
+                        state.soccer_stage = "VICTORY"
+                        state.autopilot_status = "⚽ GOAAAL! MATCH POINT SCORED! 🏆"
+                    print("[SOCCER MATCH] ⚽ GOAAAL! Victory dance...", flush=True)
+
+                    send_motor_pulse('R', 1.0)
+                    time.sleep(1.2)
+
+                    with state.lock:
+                        state.autopilot_active = False
+                        state.soccer_stage = "IDLE"
+                        state.autopilot_status = "🏆 GOAL CELEBRATED! Match completed. Ready for next ball!"
+                    continue
             else:
                 interruptible_sleep(0.2)
                 continue
@@ -307,6 +370,8 @@ def autopilot_loop():
 
         # Step 1: Heading Alignment Check
         if abs(by) > LATERAL_TOLERANCE_M:
+            with state.lock:
+                state.soccer_stage = "ALIGNING"
             turn_dur = 0.26 if abs(by) > 0.08 else 0.18  # Adaptive turn pulse duration
             if by > 0:
                 with state.lock:
@@ -320,6 +385,8 @@ def autopilot_loop():
             continue
 
         # Step 2: Distance Adjustment Check
+        with state.lock:
+            state.soccer_stage = "CHASING"
         if bx > TARGET_DIST_MAX:
             if gap_m > 0.08:
                 pulse_s = 0.45  # 450ms forward pulse (~3-4 cm advance)
@@ -427,8 +494,21 @@ def ros2_subscriber_worker():
         node.create_subscription(OccupancyGrid, '/map', map_cb, map_qos)
         node.create_subscription(PoseStamped, '/robot_map_pose', pose_cb, 10)
 
+        stage_pub = node.create_publisher(RosString, '/soccer_stage', 10)
+        last_pub_stage = None
+
         while rclpy.ok():
             rclpy.spin_once(node, timeout_sec=0.1)
+            with state.lock:
+                cur_stage = state.soccer_stage
+            if cur_stage != last_pub_stage:
+                last_pub_stage = cur_stage
+                s_msg = RosString()
+                s_msg.data = cur_stage
+                try:
+                    stage_pub.publish(s_msg)
+                except Exception:
+                    pass
         node.destroy_node()
     except Exception as e:
         print(f"[ROS2 WORKER ERR] {e}", flush=True)
@@ -839,6 +919,9 @@ HTML_PAGE = """<!DOCTYPE html>
     .badge-tracked { background: #12331c; color: #00e676; border: 1px solid rgba(0, 230, 118, 0.4); }
     .badge-active { background: #0e2b38; color: #00e5ff; border: 1px solid rgba(0, 229, 255, 0.4); }
     .badge-scanning { background: #2b2310; color: #ffd600; border: 1px solid rgba(255, 214, 0, 0.4); }
+    .badge-pickup { background: #311b92; color: #b388ff; border: 1px solid #7c4dff; }
+    .badge-attack { background: #bf360c; color: #ffab91; border: 1px solid #ff5722; }
+    .badge-goal { background: #ff6f00; color: #ffe082; border: 1px solid #ffd54f; font-weight: 700; }
 
     .media-box {
       position: relative;
@@ -886,16 +969,32 @@ HTML_PAGE = """<!DOCTYPE html>
       width: 100%;
       background: #141720;
       border-radius: 12px;
-      padding: 8px;
+      padding: 8px 10px;
       border: 1px solid #232936;
       text-align: center;
     }
-    .btn-autopilot {
-      width: 100%;
-      padding: 11px;
-      font-size: 13px;
+    .autopilot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .autopilot-title {
+      font-size: 11px;
       font-weight: 700;
-      border-radius: 10px;
+      color: #00e5ff;
+      letter-spacing: 0.5px;
+    }
+    .autopilot-btn-group {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-autopilot {
+      flex: 1;
+      padding: 9px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 8px;
       border: none;
       background: linear-gradient(135deg, #1b5e20, #2e7d32);
       color: #fff;
@@ -904,12 +1003,20 @@ HTML_PAGE = """<!DOCTYPE html>
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .btn-approach {
+      background: linear-gradient(135deg, #1b5e20, #2e7d32);
+    }
+    .btn-match {
+      background: linear-gradient(135deg, #e65100, #f57c00);
+      box-shadow: 0 4px 12px rgba(245, 124, 0, 0.4);
     }
     .btn-autopilot.active {
-      background: linear-gradient(135deg, #b71c1c, #d32f2f);
-      box-shadow: 0 4px 12px rgba(211, 47, 47, 0.5);
+      background: linear-gradient(135deg, #b71c1c, #d32f2f) !important;
+      box-shadow: 0 4px 12px rgba(211, 47, 47, 0.5) !important;
     }
     .status-text {
       font-size: 11px;
@@ -1372,11 +1479,20 @@ HTML_PAGE = """<!DOCTYPE html>
           </div>
         </div>
 
-        <!-- Autopilot Card -->
+        <!-- Autopilot & Soccer Match Card -->
         <div class="autopilot-card">
-          <button id="autopilotBtn" class="btn-autopilot" onclick="toggleAutopilot()">
-            <span>⚽</span> <span>START BALL AUTOPILOT</span>
-          </button>
+          <div class="autopilot-header">
+            <span class="autopilot-title">⚡ AUTONOMOUS MODES</span>
+            <span id="stageBadge" class="mini-badge badge-searching">STAGE: IDLE</span>
+          </div>
+          <div class="autopilot-btn-group">
+            <button id="btnApproach" class="btn-autopilot btn-approach" onclick="toggleAutopilot('approach')">
+              <span>⚽</span> <span>Ball Approach</span>
+            </button>
+            <button id="btnMatch" class="btn-autopilot btn-match" onclick="toggleAutopilot('match')">
+              <span>🏆</span> <span>Full Match</span>
+            </button>
+          </div>
           <div id="autopilotStatus" class="status-text">IDLE (Manual Mode)</div>
         </div>
       </section>
@@ -1545,31 +1661,56 @@ HTML_PAGE = """<!DOCTYPE html>
       });
     }
 
-    function toggleAutopilot() {
-      autopilotActive = !autopilotActive;
-      const btn = document.getElementById('autopilotBtn');
-      if (autopilotActive) {
-        btn.classList.add('active');
-        btn.innerHTML = '<span>⏹️</span> <span>STOP AUTOPILOT</span>';
+    let currentAutoMode = 'approach';
+
+    function toggleAutopilot(mode) {
+      if (mode === undefined) mode = 'approach';
+      if (autopilotActive && currentAutoMode === mode) {
+        autopilotActive = false;
+        fetch('/api/autopilot', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({active: false, mode: mode})
+        });
       } else {
-        btn.classList.remove('active');
-        btn.innerHTML = '<span>⚽</span> <span>START BALL AUTOPILOT</span>';
+        autopilotActive = true;
+        currentAutoMode = mode;
+        fetch('/api/autopilot', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({active: true, mode: mode})
+        });
       }
-      fetch('/api/autopilot', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({active: autopilotActive})
-      });
+      updateAutopilotButtons();
+    }
+
+    function updateAutopilotButtons() {
+      const btnA = document.getElementById('btnApproach');
+      const btnM = document.getElementById('btnMatch');
+      if (btnA && btnM) {
+        if (!autopilotActive) {
+          btnA.classList.remove('active');
+          btnM.classList.remove('active');
+          btnA.innerHTML = '<span>⚽</span> <span>Ball Approach</span>';
+          btnM.innerHTML = '<span>🏆</span> <span>Full Match</span>';
+        } else if (currentAutoMode === 'approach') {
+          btnA.classList.add('active');
+          btnM.classList.remove('active');
+          btnA.innerHTML = '<span>⏹️</span> <span>Stop Approach</span>';
+          btnM.innerHTML = '<span>🏆</span> <span>Full Match</span>';
+        } else {
+          btnM.classList.add('active');
+          btnA.classList.remove('active');
+          btnA.innerHTML = '<span>⚽</span> <span>Ball Approach</span>';
+          btnM.innerHTML = '<span>⏹️</span> <span>Stop Match</span>';
+        }
+      }
     }
 
     function sendDrive(action) {
       if (autopilotActive && action !== 'S') {
         autopilotActive = false;
-        const btn = document.getElementById('autopilotBtn');
-        if (btn) {
-          btn.classList.remove('active');
-          btn.innerHTML = '<span>⚽</span> <span>START BALL AUTOPILOT</span>';
-        }
+        updateAutopilotButtons();
         fetch('/api/autopilot', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
@@ -1680,19 +1821,29 @@ HTML_PAGE = """<!DOCTYPE html>
             poseEl.innerText = `θ: ${ryaw > 0 ? '+' : ''}${ryaw.toFixed(1)}° | X: ${rx > 0 ? '+' : ''}${rx.toFixed(2)}m Y: ${ry > 0 ? '+' : ''}${ry.toFixed(2)}m`;
           }
 
+          // Stage Badge update
+          const stgEl = document.getElementById('stageBadge');
+          if (stgEl && data.soccer_stage) {
+            const stg = data.soccer_stage;
+            stgEl.innerText = 'STAGE: ' + stg;
+            if (stg === 'VICTORY') stgEl.className = 'mini-badge badge-goal';
+            else if (stg === 'AUTO_PICKUP') stgEl.className = 'mini-badge badge-pickup';
+            else if (stg === 'ATTACK_GOAL' || stg === 'STRIKE_GOAL') stgEl.className = 'mini-badge badge-attack';
+            else if (stg === 'CHASING' || stg === 'ALIGNING' || stg === 'LOCKED_IN_RANGE') stgEl.className = 'mini-badge badge-tracked';
+            else stgEl.className = 'mini-badge badge-searching';
+          }
+
           // Autopilot Status Text & Button Sync
           document.getElementById('autopilotStatus').innerText = data.autopilot_status;
-          if (data.autopilot_active !== undefined && data.autopilot_active !== autopilotActive) {
+          if (data.autopilot_active !== undefined) {
+            const wasActive = autopilotActive;
+            const wasMode = currentAutoMode;
             autopilotActive = data.autopilot_active;
-            const btn = document.getElementById('autopilotBtn');
-            if (btn) {
-              if (autopilotActive) {
-                btn.classList.add('active');
-                btn.innerHTML = '<span>⏹️</span> <span>STOP AUTOPILOT</span>';
-              } else {
-                btn.classList.remove('active');
-                btn.innerHTML = '<span>⚽</span> <span>START BALL AUTOPILOT</span>';
-              }
+            if (data.match_mode !== undefined) {
+              currentAutoMode = data.match_mode ? 'match' : 'approach';
+            }
+            if (wasActive !== autopilotActive || wasMode !== currentAutoMode) {
+              updateAutopilotButtons();
             }
           }
 
@@ -1918,6 +2069,8 @@ class TeleopHandler(BaseHTTPRequestHandler):
                     "bearing": float(bearing),
                     "autopilot_active": state.autopilot_active,
                     "autopilot_status": state.autopilot_status,
+                    "match_mode": state.match_mode,
+                    "soccer_stage": state.soccer_stage,
                     "speed": state.speed,
                     "lidar_active": (now - state.laser_time) < 2.0,
                     "slam_active": state.raw_map is not None,
@@ -1959,9 +2112,12 @@ class TeleopHandler(BaseHTTPRequestHandler):
             self.wfile.write(b'{"status":"ok"}')
         elif self.path == '/api/autopilot':
             active = bool(data.get('active', False))
+            mode = str(data.get('mode', 'approach')).lower()
             with state.lock:
                 state.autopilot_active = active
+                state.match_mode = (mode == 'match')
                 if not active:
+                    state.soccer_stage = "IDLE"
                     state.autopilot_status = "IDLE (Manual Mode)"
             if not active:
                 send_motor_command('S')
