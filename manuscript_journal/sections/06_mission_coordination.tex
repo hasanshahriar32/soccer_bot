@@ -1,0 +1,73 @@
+\section{Mission Coordination and Safety Verification}
+\label{sec:coordination}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{hazbot_mission.pdf}
+\caption{The seven-phase reference retrieval mission state machine. States transition strictly upon satisfaction of observable guard predicates. Failed handoff conditions trigger an immediate safe \code{HOLD} command, halting movement while preserving state until conditions are restored.}
+\label{fig:mission_fsm}
+\end{figure*}
+
+To guarantee that perception evidence translates into safe physical actions without risking tipping, collisions, or actuator stalls, HazBot formalizes operations through a discrete multi-phase state machine governed by explicit safety contracts.
+
+\subsection{The Seven-Phase Reference Retrieval Mission}
+Figure~\ref{fig:mission_fsm} outlines the seven distinct operational phases of the reference retrieval task:
+\begin{enumerate}
+    \item \textbf{SEARCH}: The mobile base performs controlled low-speed rotational sweeping or stationary scanning to acquire an authorized, fresh target. The robotic arm remains locked in its stowed home posture.
+    \item \textbf{APPROACH}: Upon target acquisition, the mobile base navigates toward the object. In this phase, directional velocity pulses align the heading bearing $\theta_b$ to within $\pm 3.5^\circ$ and reduce longitudinal distance.
+    \item \textbf{DOCK}: Once the object enters the target contact threshold ($0.255\,\text{m} \le X_t \le 0.285\,\text{m}$, $|Y_t| \le 0.035$\,m), mobility control ceases. The system verifies that the mobile base has come to a complete mechanical stop before relinquishing control to the manipulation subsystem.
+    \item \textbf{GRASP}: With the base confirmed stationary, the arm descends, positions the end-effector over the target, actuates the gripper claw to clamp the object, and elevates the arm to lift the payload.
+    \item \textbf{CARRY}: The arm returns to its compact stowed posture to minimize the robot's moment of inertia and prevent end-effector oscillations. The mobile base re-engages to transport the payload toward the designated deposition zone.
+    \item \textbf{PLACE}: Upon reaching the deposit boundary, the base stops. The arm extends forward and opens the gripper claw, releasing the object into the containment bin.
+    \item \textbf{COMPLETE}: The arm re-stows, the base reverses 0.20\,m to clear the deposit boundary, and the coordinator latches into a mission-complete state.
+\end{enumerate}
+
+\subsection{Formal Safety Contracts and Invariant Predicates}
+The reference coordinator evaluates an observation tuple $\mathcal{O}$ comprising twelve Boolean predicates:
+\begin{align*}
+T_{\text{auth}} &: \text{Target authorized by supervisory authority}, \\
+T_{\text{fresh}} &: \text{Target visual detection age } < 1.2\,\text{s}, \\
+S_{\text{fresh}} &: \text{LiDAR scan packet age } < 0.25\,\text{s}, \\
+S_{\text{usable}} &: \text{LiDAR scan points count } \ge 50, \\
+C_{\text{route}} &: \text{Forward travel path free of obstacles } (< 0.35\,\text{m}), \\
+A_{\text{stowed}} &: \text{Manipulator confirmed in stowed home pose}, \\
+B_{\text{stopped}} &: \text{Mobile base confirmed at zero velocity}, \\
+W_{\text{reach}} &: \text{Target lies inside reach envelope } (r \le 0.200\,\text{m}), \\
+P_{\text{pickup}} &: \text{Robot inside docking pickup corridor}, \\
+G_{\text{grip}} &: \text{Gripper closed and target secured}, \\
+D_{\text{deposit}} &: \text{Robot inside deposit goal zone}, \\
+R_{\text{release}} &: \text{Gripper open and target clear}.
+\end{align*}
+
+Let $T = T_{\text{auth}} \land T_{\text{fresh}}$ denote a valid target, and $S = S_{\text{fresh}} \land S_{\text{usable}}$ denote healthy scan coverage. The fundamental mission safety invariants are formulated as follows:
+\begin{align}
+\text{BaseMotion} &\implies S \land C_{\text{route}} \land A_{\text{stowed}}, \label{eq:contract_base} \\
+\text{ArmMotion} &\implies B_{\text{stopped}} \land S \land W_{\text{reach}}, \label{eq:contract_arm} \\
+\text{TargetApproach} &\implies T \land S \land C_{\text{route}}, \label{eq:contract_approach} \\
+\text{Transport} &\implies G_{\text{grip}} \land A_{\text{stowed}}. \label{eq:contract_transport}
+\end{align}
+
+Crucially, Eqs.~(\ref{eq:contract_base}) and~(\ref{eq:contract_arm}) enforce the strict mutual-exclusion invariant between base locomotion and manipulator actuation:
+\begin{equation}
+\mathcal{I}_{\text{mutex}}: \quad \neg \left( \text{BaseMotion} \land \text{ArmMotion} \right).
+\label{eq:mutex_invariant}
+\end{equation}
+Any observation tuple that violates the prerequisite of the current phase triggers an immediate \code{HOLD} action, which suppresses active actuation while preserving phase continuity until the prerequisite is restored.
+
+\subsection{Extended Autonomous Soccer Match Pipeline}
+To bridge the discrete seven-phase model to real-time physical performance, HazBot maps the coordinator into an autonomous dynamic soccer match execution loop (\code{autopilot\_loop} in \code{web\_teleop\_server.py}):
+\begin{itemize}
+    \item \textbf{Phase Mapping}: \code{SEARCH} $\to$ \code{ALIGN} $\to$ \code{CHASE} $\to$ \code{AUTO\_PICKUP} $\to$ \code{ATTACK\_GOAL} $\to$ \code{STRIKE\_GOAL} $\to$ \code{VICTORY}.
+    \item \textbf{Dynamic Pulse Creep Control}: To overcome static friction without velocity overshoots on low-cost DC motors, motion is commanded via calibrated directional time pulses:
+    \begin{equation}
+    \Delta t_{\text{pulse}} = 
+    \begin{cases}
+    0.450\,\text{s}, & \text{if } X_t - X_{\text{ideal}} > 0.08\,\text{m}, \\
+    0.320\,\text{s}, & \text{if } 0.04\,\text{m} < X_t - X_{\text{ideal}} \le 0.08\,\text{m}, \\
+    0.200\,\text{s}, & \text{if } 0.00\,\text{m} < X_t - X_{\text{ideal}} \le 0.04\,\text{m},
+    \end{cases}
+    \label{eq:pulse_creep}
+    \end{equation}
+    interleaved with 0.65\,second settling pauses to allow sensor frames to refresh and physical chassis oscillations to damp out before evaluating the next movement step.
+    \item \textbf{Dual Mode Web Dispatch}: Operators select between \textit{Ball Approach Mode} (halting at the docking threshold for manual teleoperation) and \textit{Full Match Mode} (autonomous claw pickup, forward sprint, goal release, and 360$^\circ$ victory spin).
+\end{itemize}

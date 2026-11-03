@@ -1,0 +1,175 @@
+{
+  "generator": "Original Python-authored technical SVG + librsvg; Matplotlib source plots; original JPEG with vector annotations",
+  "study": "HazBot source-derived architecture and geometric/interface characterization",
+  "python_version": "3.14.8",
+  "matplotlib_version": "3.11.2",
+  "numpy_version": "2.5.4",
+  "librsvg_version": "rsvg-convert version 2.63.3\n\nlibraries used:\n  cairo 1.18.6\n  pango 1.58.2\n  harfbuzz 14.6.0\n  fontconfig 2.18.3",
+  "settings": {
+    "technical_preview_dpi": 300,
+    "photo_preview": "native input dimensions",
+    "pdf_plot_fonttype": 42,
+    "svg_plot_fonttype": "none",
+    "svg_hashsalt": "hazbot-source-figures-v1",
+    "rasterized_plot_artists": false,
+    "diagram_primary_font": "Noto Sans",
+    "plot_primary_font": "DejaVu Sans",
+    "creation_and_modification_metadata": "Fixed diagram SOURCE_DATE_EPOCH; omitted plot timestamps"
+  },
+  "figures": {
+    "hazbot_architecture": {
+      "in_paper": true,
+      "dimensions_inches": [
+        7.1,
+        4.0
+      ],
+      "media_type": "vector technical figure"
+    },
+    "hazbot_mission": {
+      "in_paper": true,
+      "dimensions_inches": [
+        7.1,
+        1.9
+      ],
+      "media_type": "vector technical figure"
+    },
+    "hazbot_arm_geometry": {
+      "in_paper": true,
+      "dimensions_inches": [
+        3.45,
+        2.55
+      ],
+      "media_type": "vector technical figure"
+    },
+    "hazbot_workspace": {
+      "in_paper": false,
+      "dimensions_inches": [
+        3.45,
+        2.55
+      ],
+      "media_type": "vector technical figure"
+    },
+    "hazbot_prototype": {
+      "in_paper": true,
+      "dimensions_inches": [
+        2.7,
+        3.5085937500000006
+      ],
+      "media_type": "real photograph with vector annotations"
+    },
+    "hazbot_front": {
+      "in_paper": true,
+      "dimensions_inches": [
+        3.45,
+        2.5875000000000004
+      ],
+      "media_type": "real photograph with vector annotations"
+    },
+    "hazbot_dashboard": {
+      "in_paper": true,
+      "dimensions_inches": [
+        7.1,
+        3.9918008784773056
+      ],
+      "media_type": "vector technical figure"
+    },
+    "hazbot_methodology_column": {
+      "in_paper": true,
+      "dimensions_inches": [
+        3.45,
+        3.0
+      ],
+      "media_type": "compact vector figure matching the paper design",
+      "source_pdf": "figures/worflow-methodology-arch/hazbot_methodology.pdf",
+      "path": "figures/worflow-methodology-arch/hazbot_methodology_column.pdf",
+      "minimum_label_size_pt": 6.5
+    },
+    "hazbot_workflow_column": {
+      "in_paper": true,
+      "dimensions_inches": [
+        3.45,
+        2.7222222222222223
+      ],
+      "media_type": "compact vector figure matching the paper design",
+      "source_pdf": "figures/worflow-methodology-arch/hazbot_workflow.pdf",
+      "path": "figures/worflow-methodology-arch/hazbot_workflow_column.pdf",
+      "minimum_label_size_pt": 6.5
+    },
+    "hazbot_verification_column": {
+      "in_paper": true,
+      "dimensions_inches": [
+        3.45,
+        2.4444444444444446
+      ],
+      "media_type": "compact vector figure matching the paper design",
+      "source_pdf": "figures/worflow-methodology-arch/hazbot_verification.pdf",
+      "path": "figures/worflow-methodology-arch/hazbot_verification_column.pdf",
+      "minimum_label_size_pt": 6.5
+    }
+  },
+  "inputs_sha256": {
+    "data/hazbot_characterization.json": "aa98e31de0b2c5bb5e21de76825e3a4103451c8d9241e70d0576482c22964042",
+    "data/hazbot_workspace.csv": "e967655ec72b73bb85f791185ca554205b93db318394a67e7c5214da79d51395",
+    "data/hazbot_height_slabs.csv": "0dc0861709e1b405758285a95f8fe81eb5d26bee24bd426bef9c6ec9ebb65ed4",
+    "figures/worflow-methodology-arch/hazbot_methodology.pdf": "00e4d6d3c13281703df61bd5f53ad3220ae1a387f9ea39bb79462f47205ccb25",
+    "figures/worflow-methodology-arch/hazbot_workflow.pdf": "02acf137e12ca068a0457621e6e8381abd849c652dfe41c8de52301682753b67",
+    "figures/worflow-methodology-arch/hazbot_verification.pdf": "bf56525502cb61615ea0935b059f11358a216cc4e68a468ed228ab686048721a"
+  },
+  "source_evidence_sha256": {
+    "scripts/arduino_arm_controller/arduino_arm_controller.ino": "1eb9a4e6a07490c8dd2838019d3a8a04f9dbf257933d68086ee1aa3915c77ac7",
+    "scripts/arduino_arm_controller.ino": "9bc3b30c6d91f5efdfdeafb5446eccc064b3cca0834cde493641f0c08d67c772",
+    "scripts/arm_server.py": "6c303607a8e66bb9b37560a35e5629c96282ddc022e0278f6b33e056b92c846c",
+    "manuscript/experiments/characterize_hazbot.py": "96c00e95209085f54ff52043c8f36218dc94a7e156f83971f38cac6d219d6dfc",
+    "scripts/lidar_bridge.py": "5b9d2b6bf93dbe7ce3d754ef01e88ff6aa04197ddc95a98a1e2e2a10e3d4a3ba",
+    "motor_control/soccer_bot_motor_driver.ino": "391799fdd30b6911b11c932b9879095f2f75805066757e488d335704416b5ff7",
+    "motor_control/motor_server.py": "5b1ec929a9062bc4f79c89d078db7f3507d299d7a59459414e8c8c88e3becd2b",
+    "scripts/raw_lidar_publisher.py": "e79ab95f171ba5936bb060e1f725189ae66822dfd94058aa7f6b3bf84b53b158",
+    "scripts/robot.urdf": "3bb63a2e55094801cc83093a75f589f68d446e1f4b635626045a31208bf72627",
+    "scripts/detect_live_picamera2.py": "09409f0f30da02c54c96a31887c646947e3ec7af2b1931502880a19b95560ee9",
+    "motor_control/README.md": "365711c094bebdb91d6e8f0f084ef6e34af5e50f5d889b5a3efde44ed8d50748",
+    "proposal_resources/Autonomous-Mobile-Manipulator-Engineering-Exam-Report.pdf": "c9aebf99f1dc36cf938772488dc404226ce76cb312e24016a35b45833046bec2",
+    "proposal_resources/HazBot_Presentation.pptx.pdf": "f649cad5b23d8e20d54c6c0baefd247465a4f6c8a78a7d4f6d126dcfc1f5ee47",
+    "photo/bot.jpeg": "f3a534a612422d9a4f83fc8b5e073c20069dab16b690a26f8ac35e394a6c35f9",
+    "photo/laptop_front.jpeg": "d9eed00c1612aed1a093a2ff7d36f9c83b70e7a09e301fa2c4ea1b46ac89d237"
+  },
+  "scripts_sha256": {
+    "scripts/build_figures.py": "e856b0d0f68c6f090277b803d05c44f0dad666d9eebb961207908f8ab7a51d56",
+    "scripts/render_hazbot_figures.py": "a2136373f51a005b577103016e8a6f0eae4e1b16542d907cfe0eb82cede332ab",
+    "scripts/annotate_prototype.py": "2f60fad6398eed9ad8711a923cc2e9d8ddedd27263993c3b4ec220690442d78a",
+    "scripts/hazbot_icons.py": "5a564d7dd737f84f154dddff1fc899698fa8e52b2d9bc7a7f24b6da2c0935a96",
+    "scripts/export_drawio.py": "5b9e1f77cd6bd38b9aaa16157d5e091d3def13beb07fee15288e5c6b4f2159b1",
+    "scripts/build_compact_study_figures.py": "715bfe2ce36cad5c55d5f8f5eba5e7dea2bf50832dde769f90e2d2545fe0788d"
+  },
+  "outputs_sha256": {
+    "figures/hazbot_architecture.pdf": "f3df0eca3440a71c86df534df97ccaeafb5f4cb602c986b85cf045648ba8d32d",
+    "figures/hazbot_architecture.svg": "10efc6abc85c46d01fbe79daddc1141e14f05d91c14795680c2f6787ca3e605e",
+    "figures/hazbot_architecture.png": "54f53edec6a0fad4af2856ed8594c371eb174ecd463044df4d19129aec7b674f",
+    "figures/hazbot_mission.pdf": "0b030f8b4c9241b3095915acc8b04ae6d22ed027caaa3874ee0c55197b02bddc",
+    "figures/hazbot_mission.svg": "a04ea968e341ef5fdd9f75869964977feca97125eb96afdb69c47536acc2790c",
+    "figures/hazbot_mission.png": "1b3b5d10545d65403a39d6e986dbfb482b36622759514b4d34cd84b525cdceec",
+    "figures/hazbot_arm_geometry.pdf": "2ec972477468129c5993f40d3c3dac63d7d7bec6fa43878f23be82c2a971d46c",
+    "figures/hazbot_arm_geometry.svg": "3f69d7a82a3d9e5d732b65608cf050413ce0af01c8a3d2339c588843bff037d0",
+    "figures/hazbot_arm_geometry.png": "f46072fa7de3a250eb8cd2646b450df1a03f3e828b76f31d167f506171aef41b",
+    "figures/hazbot_workspace.pdf": "75be3dc4ccf8feb16301c9eb52ba035c9b458b56a963e0a161bc15649e0a4d3b",
+    "figures/hazbot_workspace.svg": "d3a618a0e94749caa2c6bdb05682776f9f499323962a7017648ad43a3abf2e5d",
+    "figures/hazbot_workspace.png": "336139ab7360f65cd360fdcaebf8bda88aeb3d7271aeb140eb8c76566d3eaa3b",
+    "figures/hazbot_prototype.pdf": "9b847442444ce57df3ab3b887a1dcafcfe2a9d6f63077c5a7616ddd6f5972a8b",
+    "figures/hazbot_prototype.svg": "b35ae7cad4b1e8820cb78c589b60a882d32cf0d1a7e6a3c4594568096c63594c",
+    "figures/hazbot_prototype.png": "6e26031f15e801e376e1b71cb4283c11a65f21c69bc776dee033cb1153fbc219",
+    "figures/hazbot_front.pdf": "71747d1561bfaa4011ccf49401feee24e7a1af696a525792b8d16d046e230c45",
+    "figures/hazbot_front.svg": "e716a6db0686bc04ce035631df792edf2b3e61c25fefd6f93772f90d20b1f7d6",
+    "figures/hazbot_front.png": "65be5e9b40ed374e29ba8b06176dd88fe41d7cfe3afa733ae115ba027a61d3da",
+    "figures/hazbot_dashboard.pdf": "56f1070de71a96df115a6126119683be1185c66406c8001ab6f6464781f5cd14",
+    "figures/hazbot_dashboard.svg": "1a8bdde90e4a8a28107ad298476d111965cce81fcc01283dfe67941986ae6ca6",
+    "figures/hazbot_dashboard.png": "c8a01582646503031146732bc255179720ac4e6cf66b6bed7440768b70a6e111",
+    "figures/hazbot_architecture.drawio": "fcfb6bbfdd003f3f1713054b0bcb0768025c7dd30fd72754dd9140137142b40b",
+    "figures/hazbot_mission.drawio": "b9963c6053379f241d2d88160141f11d9db857aa854898231ed460d28dc10b27",
+    "figures/hazbot_arm_geometry.drawio": "12c8700378ad1bedc2cd8f3c6dc4f7c321f89ed45acc979ce4cf7811a125cdd9",
+    "data/figure_data.json": "601eff6a7663f347d939bcbb79ca6166488af2cc5c99313e1001be741885d122",
+    "data/prototype_annotation.json": "7c33afb25e5f4fc07b121fdccfb32d3d6e73d39fc5be367eb73a56560156cb3f",
+    "data/front_annotation.json": "065923d828a81d7377bf70243e421eeed4ea2260b45fe2d7f7e1d696c1180274",
+    "figures/worflow-methodology-arch/hazbot_methodology_column.pdf": "94fcf69c21dfd79fb5c24c2e2779f4cced856615f0e55f88adb89639654b2736",
+    "figures/worflow-methodology-arch/hazbot_workflow_column.pdf": "f5d0e4df6495f0c2e61dcf529ce08cca514277d33560c09ef18a1c5b6d6a2c7c",
+    "figures/worflow-methodology-arch/hazbot_verification_column.pdf": "061180107989ccf2e30f30a59da487a9936c0a6bb4d5d985d28f50daa3e8bbec"
+  }
+}

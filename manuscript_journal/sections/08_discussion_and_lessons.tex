@@ -1,0 +1,33 @@
+\section{Discussion and Practical Lessons}
+\label{sec:discussion}
+
+The development and systematic evaluation of HazBot offer valuable insights into the design trade-offs of low-cost mobile manipulators. This section synthesizes the primary lessons learned and outlines pathways toward field deployment in hazardous environments.
+
+\subsection{Architectural Trade-offs: Microcontrollers vs. Monolithic SBCs}
+A frequent design dilemma in compact robotics is whether to drive all actuators directly from the single-board computer's GPIO pins or distribute control to dedicated auxiliary microcontrollers. 
+\begin{itemize}
+    \item \textbf{Timing Determinism and Jitter}: In early prototypes, generating software PWM signals on the Raspberry Pi under heavy CPU loads (e.g., during parallel YOLO inference and SLAM mapping) led to severe timing jitter ($> 15$\,ms), causing servo chatter and erratic motor speeds. Offloading low-level pulsing to dedicated ATmega microcontrollers completely decoupled actuator timing from Linux OS scheduling latencies.
+    \item \textbf{Middleware Complexity}: While micro-ROS provides native DDS integration on microcontrollers, its substantial RAM requirements and fragile transport handshakes present liabilities on resource-constrained 8-bit platforms. HazBot's simple ASCII and JSON serial protocols require less than 2\,KB of SRAM, ensuring zero-boot-delay determinism and immediate recovery from transient brownouts.
+\end{itemize}
+
+\subsection{Addressing Gateway Magnitude Loss and Stiction}
+Our exhaustive gateway analysis (Section~\ref{sec:eval}-A) exposed two critical software liabilities: magnitude loss and mixed-zero command omissions. In differential drive robotics, low-cost geared DC motors suffer from substantial static friction (stiction). Attempting continuous low-speed navigation often results in motor stall until the commanded voltage overcomes the stiction threshold, after which the robot surges forward unpredictably.
+
+HazBot resolved this challenge through the calibrated \textit{pulse-creep} strategy (Eq.~\ref{eq:pulse_creep}). By applying brief, full-torque directional bursts (200--450\,ms) separated by settling pauses (650\,ms), the base reliably overcomes static friction to achieve millimeter-level approach accuracy without requiring expensive field-oriented control (FOC) motor drivers.
+
+\subsection{Mechanical Compliance as a Compensator for Backlash}
+C-tier hobbyist servomotors exhibit significant mechanical backlash ($\approx 1.5^\circ - 2.5^\circ$). At the full 0.200\,m arm extension, this angular slop induces an end-effector Cartesian uncertainty of $\pm 5 - 8$\,mm. 
+
+Rather than deploying costly optical joint encoders, HazBot leverages mechanical compliance:
+\begin{itemize}
+    \item The parallel gripper incorporates flexible rubber jaw inserts and compliant structural linkages that deform elastically during contact.
+    \item This mechanical compliance expands the effective grasp capture envelope, allowing the end-effector to securely clamp spherical targets despite small kinematic errors.
+\end{itemize}
+
+\subsection{Bridging Surrogate Testing to Certified Hazardous Operations}
+While HazBot was validated using structured ball retrieval and autonomous soccer matches, transitioning this architecture to certified hazardous operations requires specific hardening steps:
+\begin{enumerate}
+    \item \textbf{Environmental Sealing and Decontamination}: The open chassis must be enclosed in an IP65-rated sealed shell to permit high-pressure chemical washdowns and prevent corrosive dust ingress.
+    \item \textbf{Chemical and Radiological Sensing}: Additional environmental sensors (e.g., solid-state VOC detectors, mini Geiger--M{\"u}ller tubes) can be integrated as discrete observation predicates into the safety contract tuple $\mathcal{O}$.
+    \item \textbf{Fail-Passive Tooling}: For explosive or fragile chemical containment, the end-effector should incorporate passive locking spring mechanisms that maintain grasp pressure during unexpected power loss, preventing accidental dropping of hazardous payloads.
+\end{enumerate}

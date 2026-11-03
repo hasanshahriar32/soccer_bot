@@ -1,0 +1,65 @@
+\documentclass[journal,twoside]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs,tabularx,multirow}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+
+\hypersetup{
+  pdfauthor={Hasan Shahriar et al.},
+  pdftitle={HazBot: An Open-Source, Edge-Integrated Mobile Manipulator Architecture for Hazardous-Object Retrieval and Precision Autonomous Coordination}
+}
+
+\graphicspath{{figures/}}
+\newcommand{\code}[1]{\texttt{#1}}
+\input{figures/worflow-methodology-arch/figures_latex}
+
+\begin{document}
+\raggedbottom
+
+\title{HazBot: An Open-Source, Edge-Integrated Mobile Manipulator Architecture for Hazardous-Object Retrieval and Precision Autonomous Coordination}
+
+\author{Hasan~Shahriar,~\IEEEmembership{Student Member,~IEEE,}
+        and~Co-Authors%
+\thanks{Manuscript received November 3, 2026; revised January 15, 2027. This work was conducted at the IoT and Robotics Laboratory.}%
+\thanks{H. Shahriar is with the Department of Electronics and Communication Engineering / Computer Science, Hajee Mohammad Danesh Science and Technology University (HSTU), Dinajpur 5200, Bangladesh (e-mail: hasanshahriar32@gmail.com).}%
+}
+
+% Paper headers for journal
+\markboth{IEEE Transactions on Robotics / Field Robotics,~Vol.~X, No.~Y,~November~2026}%
+{Shahriar \MakeLowercase{\textit{et al.}}: HazBot: Open-Source Edge Mobile Manipulator for Retrieval and Precision Coordination}
+
+\maketitle
+
+\input{sections/00_abstract}
+
+\begin{IEEEkeywords}
+Mobile manipulation, edge computing, embedded vision, ROS 2, robotic arm kinematics, hazard response, system coordination, model-based verification, autonomous soccer robot.
+\end{IEEEkeywords}
+
+\IEEEpeerreviewmaketitle
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_system_architecture}
+\input{sections/04_kinematics_and_modeling}
+\input{sections/05_perception_and_fusion}
+\input{sections/06_mission_coordination}
+\input{sections/07_experimental_evaluation}
+\input{sections/08_discussion_and_lessons}
+\input{sections/09_conclusion}
+
+\section*{Acknowledgment}
+The authors express their gratitude to the open-source robotics, ROS 2, and Nav2 communities for providing high-quality software foundations, device drivers, and documentation.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\begin{IEEEbiographynophoto}{Hasan Shahriar}
+received his B.Sc. degree in Engineering. His research interests span mobile robotics, edge computer vision, embedded systems, distributed ROS 2 architectures, and low-cost autonomous manipulation for field and hazard-handling applications.
+\end{IEEEbiographynophoto}
+
+\end{document}

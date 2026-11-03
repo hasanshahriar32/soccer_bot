@@ -1,0 +1,57 @@
+\section{Perception and Sensor Fusion}
+\label{sec:perception}
+
+Reliable autonomous mobile manipulation requires estimating the 3D metric position of target objects while simultaneously mapping the surrounding environment for obstacle clearance. This section presents HazBot's native edge-AI perception and LiDAR sensor fusion pipeline.
+
+\subsection{Native Edge Visual Inference Pipeline}
+The vision subsystem captures $640\times480$ RGB frames from the CSI-2 camera using the \code{Picamera2} driver. Frames are acquired into hardware-allocated DMA ring buffers, eliminating intermediate memory copies to host user space. 
+
+An INT8-quantized object detection network is executed directly on the Raspberry Pi 4's quad-core Cortex-A72 CPU using the TensorFlow Lite runtime. The runtime is configured with two dedicated worker threads and NEON SIMD vector optimization, leaving the remaining two CPU cores available for ROS~2 navigation, LiDAR processing, and serial I/O. The network outputs candidate bounding boxes parameterized by coordinates $\bm{b} = [u_{\text{min}}, v_{\text{min}}, u_{\text{max}}, v_{\text{max}}]$, classification label $c \in \mathcal{C}$, and detection confidence score $s \in [0, 1]$. Detections with $s < 0.40$ are rejected, and non-maximum suppression (NMS) with an intersection-over-union (IoU) threshold of 0.45 eliminates overlapping proposals.
+
+From the accepted bounding box, the horizontal optical center coordinate $u_c$ is extracted:
+\begin{equation}
+u_c = \frac{u_{\text{min}} + u_{\text{max}}}{2}.
+\end{equation}
+Using the pinhole camera geometry, the angular bearing $\theta_b$ of the target relative to the camera optical axis is computed:
+\begin{equation}
+\theta_b = \left( \frac{u_c - \frac{W}{2}}{\frac{W}{2}} \right) \cdot \left( \frac{\text{HFOV}}{2} \right),
+\label{eq:bearing}
+\end{equation}
+where $W = 640$\,pixels and $\text{HFOV} = 62.2^\circ$ (giving a half-angle of $31.1^\circ = 0.543$\,rad).
+
+\subsection{Spatial 2D LiDAR Range Fusion}
+While monocular cameras provide rich semantic classification and angular bearing, estimating metric distance purely from optical pixel dimensions is sensitive to illumination, perspective distortion, and partial occlusions. Conversely, planar 2D LiDAR provides millimeter-accurate distance measurements but lacks semantic identification.
+
+HazBot implements an asynchronous cross-modal spatial fusion node that couples the 360$^\circ$ planar laser scan with visual bearing $\theta_b$. Let $\mathcal{S} = \{(r_i, \alpha_i)\}_{i=1}^N$ denote the latest 360$^\circ$ laser scan, where $r_i$ is range and $\alpha_i$ is the polar scan angle in the robot frame. When a valid target is visually detected at bearing $\theta_b$, the fusion algorithm defines a narrow angular verification sector:
+\begin{equation}
+\Omega = \left\{ (r_i, \alpha_i) \in \mathcal{S} \;\middle|\; |\alpha_i - \theta_b| \le \delta\alpha \text{ and } r_{\text{min}} \le r_i \le r_{\text{max}} \right\},
+\label{eq:lidar_cone}
+\end{equation}
+where $\delta\alpha = 2.5^\circ$, $r_{\text{min}} = 0.12$\,m (LiDAR optical blind zone), and $r_{\text{max}} = 3.5$\,m.
+
+To reject dynamic clutter and multipath reflections, the target distance $d_{\text{target}}$ is extracted via median filtering:
+\begin{equation}
+d_{\text{target}} = \operatorname{median}\left( \{ r_i \mid (r_i, \alpha_i) \in \Omega \} \right).
+\end{equation}
+The estimated 2D target position $[X_t, Y_t]^T$ in the mobile base coordinate frame is then:
+\begin{align}
+X_t &= d_{\text{target}} \cos\theta_b + \Delta x_{\text{sensor}}, \\
+Y_t &= d_{\text{target}} \sin\theta_b + \Delta y_{\text{sensor}},
+\end{align}
+where $[\Delta x_{\text{sensor}}, \Delta y_{\text{sensor}}]^T = [0.080, 0.000]^T$\,m is the calibrated physical offset of the LiDAR center relative to the robot origin.
+
+\subsection{Pinhole Geometric Fallback for Close-Range Docking}
+As the robot docks into the final grasping zone ($X_t \le 0.18$\,m), the target enters the physical blind zone of the LiDAR sensor ($r < 0.12$\,m) or passes underneath the horizontal scanning plane of the laser. In this regime, the fusion module automatically switches to a geometric pinhole fallback utilizing known physical dimensions of the surrogate targets (diameter $D_{\text{tennis}} = 0.067$\,m, $D_{\text{cricket}} = 0.072$\,m):
+\begin{equation}
+d_{\text{cam}} = \frac{f_y \cdot D_{\text{target}}}{h_{\text{bbox}}},
+\label{eq:pinhole_fallback}
+\end{equation}
+where $f_y \approx 500$\,pixels is the calibrated vertical focal length and $h_{\text{bbox}} = v_{\text{max}} - v_{\text{min}}$ is the bounding box height in pixels.
+
+\subsection{Temporal Filtering and Target Persistence}
+To prevent discontinuous motor actuation caused by transient detection dropouts, the estimated target coordinate is processed by an exponential moving average (EMA) filter:
+\begin{equation}
+\hat{\bm{p}}_t^{(k)} = \gamma \bm{p}_t^{(k)} + (1 - \gamma) \hat{\bm{p}}_t^{(k-1)},
+\label{eq:ema_filter}
+\end{equation}
+with smoothing factor $\gamma = 0.65$. A persistence timer maintains the target tracking lock for $T_{\text{hold}} = 1.4$\,seconds. If no valid detection reinforces the track within $T_{\text{hold}}$, the target is declared lost, and the mission coordinator safely drops out of approach into search mode.

@@ -1,0 +1,84 @@
+\section{System Architecture}
+\label{sec:arch}
+
+\begin{figure*}[!t]
+\centering
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{hazbot_prototype.pdf}
+\caption{Annotated physical prototype of HazBot showing the spatial integration of the planar LiDAR, CSI-2 camera, 4-DOF articulated arm, and dual-tier chassis.}
+\label{fig:prototype}
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{hazbot_front.pdf}
+\caption{Frontal profile highlighting the central camera mounting, end-effector gripper claw geometry, and differential drive wheel placement.}
+\label{fig:front}
+\end{minipage}
+\end{figure*}
+
+HazBot employs a tiered, modular architecture designed to maximize operational determinism and hardware safety. Figure~\ref{fig:architecture} presents the physical and logical integration of all components, while Figs.~\ref{fig:prototype} and~\ref{fig:front} illustrate the physical prototype.
+
+\subsection{Physical Subsystems and Mechanical Specification}
+The physical robot comprises five main mechanical and electronic subsystems:
+\begin{enumerate}
+    \item \textbf{Central Processing Unit}: A Raspberry Pi 4 Model B equipped with a quad-core ARM Cortex-A72 64-bit SoC clocked at 1.5\,GHz and 4\,GB of LPDDR4 SDRAM. It runs Ubuntu Server 24.04 LTS (kernel 6.8.0) and ROS~2 Jazzy Jalisco. The Pi handles high-level spatial perception, coordinate transformations via \code{tf2}, 2D SLAM mapping, and supervisory task coordination.
+    \item \textbf{Planar LiDAR Navigation Subsystem}: A YDLIDAR X4 360$^\circ$ 2D laser scanner mounted on an elevated mast. The unit operates at a 5\,kHz ranging frequency and an 8\,Hz rotational speed, providing 360$^\circ$ distance profiling from 0.12\,m to 10.0\,m with an angular resolution of 0.5$^\circ$. It connects to the Pi via a dedicated CP2102 USB--UART bridge (/dev/ttyUSB0).
+    \item \textbf{Visual Perception Subsystem}: A Raspberry Pi Camera Module V2 with an 8-megapixel Sony IMX219 sensor and a fixed focal length lens ($f=3.04$\,mm, 62.2$^\circ$ horizontal FOV). The camera connects directly to the Pi's dedicated 2-lane MIPI CSI-2 interface, bypassing the USB controller to achieve zero-copy hardware DMA frame acquisition at $640\times480$ resolution and 30\,FPS.
+    \item \textbf{Differential Drive Wheel Locomotion}: Two JGA25-370 geared permanent-magnet DC motors (12\,V, 280\,RPM rated speed) driving high-traction rubber wheels (radius $R=0.033$\,m, track gauge $b=0.210$\,m). An L298N dual H-bridge motor driver provides bidirectional PWM current switching. A dedicated Arduino Uno microcontroller (/dev/ttyACM0) processes raw directional commands over a 9600\,baud serial connection, generating hardware PWM signals.
+    \item \textbf{4-DOF Articulated Robotic Arm}: An arm featuring base yaw, shoulder pitch, elbow pitch, and an active parallel-jaw gripper. High-torque metal-gear servos (MG996R, 11\,kg$\cdot$cm stall torque at 6\,V) actuate the base, shoulder, and elbow, while a compact SG90 servo drives the gripper claw. A second, dedicated Arduino Nano/Uno microcontroller (/dev/ttyACM1) runs at 115,200\,baud, receiving structured JSON target joint angles and managing smooth multi-servo interpolation.
+    \item \textbf{Local Telemetry HUD}: A 3.5-inch 480$\times$320 pixel SPI/GPIO TFT LCD display mounted directly on the robot chassis, running a standalone Pygame HUD radar streamer that visualizes live 360$^\circ$ LiDAR obstacles, robot heading, SLAM occupancy grids, and real-time mission stages.
+\end{enumerate}
+
+\begin{table*}[!t]
+\caption{Comprehensive Interface and Electrical Bus Specifications}
+\label{tab:bus_specs}
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}llccX@{}}
+\toprule
+\textbf{Subsystem} & \textbf{Physical Port} & \textbf{Protocol} & \textbf{Baud / Port} & \textbf{Data Latency / Rate} \\
+\midrule
+CSI Camera & MIPI CSI-2 & Hardware DMA & 2-lane & 30 FPS ($\sim$12\,ms latency) \\
+YDLIDAR X4 & USB--UART & Serial / Raw & 128,000 baud & 8 Hz scan rate (5 kHz pt) \\
+Wheel Arduino & USB Serial & ASCII / Set & 9,600 baud & 20 Hz update ($\le$5\,ms) \\
+Arm Arduino & USB Serial & JSON / UART & 115,200 baud & Event-driven ($\sim$8\,ms) \\
+Camera MJPEG & TCP Socket & HTTP Stream & Port 8000 & 30 FPS at 640$\times$480 \\
+LiDAR Bridge & TCP Socket & Raw Byte & Port 5000 & 8 Hz continuous stream \\
+Wheel Server & TCP Socket & ASCII String & Port 9000 & $\le$2\,ms socket latency \\
+Arm Server & TCP Socket & JSON String & Port 9001 & $\le$4\,ms socket latency \\
+Screen HUD & TCP Socket & Zlib Binary & Port 8765 & 10 Hz refresh rate \\
+Web Teleop HQ & HTTP/WS & HTML5/JSON & Port 5050 & 4 Hz full-state poll \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Power Distribution and Electrical Isolation}
+A persistent source of failure in low-cost mobile manipulators is electrical interference and transient voltage sag induced when DC drive motors switch state under load. HazBot implements a strictly isolated dual-rail power topology:
+\begin{itemize}
+    \item \textbf{Logic and Compute Rail}: A dedicated 5\,V / 3.5\,A regulated DC supply powers the Raspberry Pi 4, the camera module, the YDLIDAR, and the logic circuitry of both Arduinos.
+    \item \textbf{Actuator and Power Rail}: A 3S 11.1\,V 2200\,mAh (25C) lithium-polymer (LiPo) battery supplies the high-current demands. The 11.1\,V rail feeds the L298N motor driver for wheel locomotion. An adjustable LM2596 step-down buck regulator steps this voltage down to a stable 6.0\,V (5\,A peak) dedicated exclusively to the four servos of the robotic arm.
+\end{itemize}
+Both power rails share a common ground plane at a single point to prevent ground loops. Optocouplers on the L298N board electrically isolate the motor control logic signals from inductive transient spikes generated by the brushed DC motors.
+
+\subsection{Distributed Communication and Software Topology}
+Table~\ref{tab:bus_specs} details the communication bus specifications. The software infrastructure is organized into a dual-tier distributed topology:
+\begin{itemize}
+    \item \textbf{Onboard Robot Layer}: Autonomous ROS~2 Jazzy nodes running directly on the Raspberry Pi handle sensor ingestion (\code{lidar\_hub\_node}, \code{camera\_hub\_node}), native inference, spatial tracking, and the low-level hardware servers on TCP ports 9000 and 9001.
+    \item \textbf{Remote Teleoperation and Supervision Layer}: An external workstation or mobile device connects over Wi-Fi (SSID: \textit{Room 20-21}) via ROS~2 DDS and HTTP. The Web Teleop HQ server (port 5050) provides responsive desktop and mobile control surfaces, streaming live vision, 2D SLAM maps, joint sliders, and autonomous mode triggers.
+\end{itemize}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{hazbot_dashboard.pdf}
+\caption{Web Teleop HQ operator interface (port 5050) displaying the side-by-side responsive layout: live camera stream, 2D LiDAR SLAM map with robot pose telemetry, wheel D-pad controls, and 4-joint arm sliders.}
+\label{fig:dashboard}
+\end{figure}
+
+\subsection{Watchdog Timers and Fail-Safe Mechanisms}
+To ensure robust safety during communication drops, HazBot incorporates multi-tiered hardware and software watchdogs:
+\begin{itemize}
+    \item \textbf{Serial Heartbeat}: The wheel Arduino firmware implements a 250\,ms watchdog timer. If no newline-terminated command is received within this window, all motor PWM outputs are immediately driven low, preventing runaway motion.
+    \item \textbf{Network Liveness Check}: The TCP motor server on port 9000 transmits active liveness pings (\code{\textbackslash n}) at 1\,Hz. Socket disconnection triggers an instantaneous stop command.
+    \item \textbf{Sensor Freshness Timeout}: The visual tracker invalidates target detections if no fresh image frame arrives within 1.2\,seconds ($t - t_{\text{frame}} > 1.2$\,s).
+\end{itemize}

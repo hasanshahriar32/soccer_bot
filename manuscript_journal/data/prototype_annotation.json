@@ -1,0 +1,266 @@
+{
+  "available": true,
+  "figure_stem": "hazbot_prototype",
+  "renderer": "Python-authored SVG labels and leaders; original JPEG photograph; librsvg PDF/PNG export",
+  "source": "photo/bot.jpeg",
+  "source_path": "photo/bot.jpeg",
+  "source_sha256": "f3a534a612422d9a4f83fc8b5e073c20069dab16b690a26f8ac35e394a6c35f9",
+  "original_size_px": [
+    768,
+    998
+  ],
+  "original_metadata_presence": {
+    "exif": false,
+    "gps": false,
+    "comment": false,
+    "icc_color_profile": false
+  },
+  "embedded_source_byte_identical": true,
+  "embedded_pixel_identical_to_source": true,
+  "embedded_jpeg_sha256": "f3a534a612422d9a4f83fc8b5e073c20069dab16b690a26f8ac35e394a6c35f9",
+  "source_pixel_modification": "none; entire current photograph retained; no crop, retouch, synthesis or pixel re-encoding before embedding",
+  "source_privacy_review": "Nonessential JPEG metadata removed losslessly, including EXIF/XMP, comments and Photoshop metadata. JFIF/ICC/Adobe color interpretation retained. Original user file remains untouched.",
+  "dimensions_inches": [
+    2.7,
+    3.5085937500000006
+  ],
+  "png_resolution_dpi": 284.4444444444444,
+  "png_native_size_px": [
+    768,
+    998
+  ],
+  "photo_viewport_canvas": [
+    0,
+    0,
+    768,
+    998
+  ],
+  "photo_bbox_canvas": [
+    0,
+    0,
+    768,
+    998
+  ],
+  "canvas_viewbox": [
+    768,
+    998
+  ],
+  "compact_layout": true,
+  "no_added_canvas": true,
+  "layout": "Native-aspect full-frame photograph; numbered circles and short leaders only; component key belongs in paper caption.",
+  "font": "Noto Sans",
+  "media_type": "real photograph with vector annotations; not an all-vector illustration",
+  "annotations": [
+    {
+      "id": 1,
+      "title": "BALL SURROGATE",
+      "detail": "Nonhazardous task object",
+      "anchor": [
+        432,
+        78
+      ],
+      "color": "#ac5c52",
+      "rationale": "Red spherical object visibly held between the end-effector jaws.",
+      "marker": [
+        650,
+        100
+      ],
+      "anchor_normalized": [
+        0.5625,
+        0.0781563126252505
+      ]
+    },
+    {
+      "id": 2,
+      "title": "GRIPPER",
+      "detail": "Opposing end-effector jaws",
+      "anchor": [
+        430,
+        112
+      ],
+      "color": "#ac5c52",
+      "rationale": "Wooden opposing jaw mechanism surrounds the ball.",
+      "marker": [
+        650,
+        210
+      ],
+      "anchor_normalized": [
+        0.5598958333333334,
+        0.11222444889779559
+      ]
+    },
+    {
+      "id": 3,
+      "title": "SERVO ACTUATION",
+      "detail": "Exposed servo and wiring",
+      "anchor": [
+        407,
+        158
+      ],
+      "color": "#ac5c52",
+      "rationale": "Blue servo body and its wiring are visible beneath the jaw assembly.",
+      "marker": [
+        260,
+        220
+      ],
+      "anchor_normalized": [
+        0.5299479166666666,
+        0.15831663326653306
+      ]
+    },
+    {
+      "id": 4,
+      "title": "ARTICULATED LINKAGE",
+      "detail": "Arm links and pivot joints",
+      "anchor": [
+        315,
+        310
+      ],
+      "color": "#ac5c52",
+      "rationale": "Paired long arm members and pivot fasteners are visible.",
+      "marker": [
+        150,
+        350
+      ],
+      "anchor_normalized": [
+        0.41015625,
+        0.3106212424849699
+      ]
+    },
+    {
+      "id": 5,
+      "title": "RASPBERRY PI + DISPLAY",
+      "detail": "GPIO-mounted local screen",
+      "anchor": [
+        390,
+        505
+      ],
+      "color": "#34799c",
+      "rationale": "User identifies the Pi behind the screen and confirms the screen is connected directly by GPIO; the marker denotes that assembly.",
+      "marker": [
+        650,
+        505
+      ],
+      "anchor_normalized": [
+        0.5078125,
+        0.5060120240480962
+      ]
+    },
+    {
+      "id": 6,
+      "title": "LIDAR SCANNER",
+      "detail": "Rotating ranging assembly",
+      "anchor": [
+        386,
+        735
+      ],
+      "color": "#16858d",
+      "rationale": "Rotating scan head and black scanner housing are visible; brand/model is not inferred from the image.",
+      "marker": [
+        650,
+        735
+      ],
+      "anchor_normalized": [
+        0.5026041666666666,
+        0.7364729458917836
+      ]
+    },
+    {
+      "id": 7,
+      "title": "WHEEL DRIVE",
+      "detail": "Treaded wheel pair",
+      "anchor": [
+        205,
+        780
+      ],
+      "color": "#a87935",
+      "rationale": "Left treaded wheel is marked; the corresponding right wheel is also visible.",
+      "marker": [
+        90,
+        780
+      ],
+      "anchor_normalized": [
+        0.2669270833333333,
+        0.781563126252505
+      ]
+    },
+    {
+      "id": 8,
+      "title": "BATTERY CELLS",
+      "detail": "Onboard electrical supply",
+      "anchor": [
+        315,
+        820
+      ],
+      "color": "#a87935",
+      "rationale": "Cylindrical cells in a holder are visible; cell chemistry, voltage and runtime are not inferred.",
+      "marker": [
+        95,
+        900
+      ],
+      "anchor_normalized": [
+        0.41015625,
+        0.8216432865731463
+      ]
+    },
+    {
+      "id": 9,
+      "title": "CONTROL ELECTRONICS",
+      "detail": "Exposed boards and wiring",
+      "anchor": [
+        450,
+        885
+      ],
+      "color": "#34799c",
+      "rationale": "Lower-platform electronic boards and harness are visible; the marker does not infer a particular board model.",
+      "marker": [
+        650,
+        900
+      ],
+      "anchor_normalized": [
+        0.5859375,
+        0.8867735470941884
+      ]
+    },
+    {
+      "id": 10,
+      "title": "CAMERA MODULE",
+      "detail": "White CSI ribbon to Pi",
+      "anchor": [
+        380,
+        350
+      ],
+      "color": "#34799c",
+      "rationale": "User identifies the camera at the far end of the white ribbon from the Pi; zoom inspection locates the small board and lens beside the arm.",
+      "marker": [
+        620,
+        350
+      ],
+      "anchor_normalized": [
+        0.4947916666666667,
+        0.35070140280561124
+      ]
+    }
+  ],
+  "unidentified_components": [],
+  "identification_provenance": {
+    "Pi_display_assembly": "User confirms screen is directly connected to Raspberry Pi through GPIO.",
+    "camera": "User confirms white ribbon from Raspberry Pi terminates at camera; image zoom used to anchor visible board/lens."
+  },
+  "evidence_scope": "Visible prototype component identification; no claim of autonomous grasp success or hazardous-material handling follows from the photograph.",
+  "generator_sha256": "2f60fad6398eed9ad8711a923cc2e9d8ddedd27263993c3b4ec220690442d78a",
+  "sha256": {
+    "svg": "b35ae7cad4b1e8820cb78c589b60a882d32cf0d1a7e6a3c4594568096c63594c",
+    "pdf": "9b847442444ce57df3ab3b887a1dcafcfe2a9d6f63077c5a7616ddd6f5972a8b",
+    "png": "6e26031f15e801e376e1b71cb4283c11a65f21c69bc776dee033cb1153fbc219"
+  },
+  "validation": {
+    "one_original_photo": true,
+    "all_callout_ids_unique": true,
+    "all_anchor_coordinates_in_source_bounds": true,
+    "png_matches_native_photo_dimensions": true,
+    "no_extra_canvas_or_aspect_change": true,
+    "embedded_pixels_identical_to_source": true,
+    "private_metadata_absent_in_embedded_jpeg": true
+  }
+}

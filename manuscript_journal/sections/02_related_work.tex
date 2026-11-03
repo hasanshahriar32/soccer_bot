@@ -1,0 +1,38 @@
+\section{Related Work}
+\label{sec:related}
+
+Mobile manipulation intersects mechanical design, embedded real-time computing, spatial perception, and supervisory state estimation. This section reviews relevant literature across these core pillars and contextualizes HazBot's design trade-offs.
+
+\subsection{Mobile Manipulation in Hazardous and Service Environments}
+Robotic deployment in extreme or unstructured settings has long driven innovations in mobile manipulation. In nuclear decommissioning, Bird et al.~\cite{bird2022vega} introduced \textit{Vega}, a compact, tethered/wireless ground rover developed to inspect and retrieve radioactive debris from confined subterranean vaults. While highly resilient, Vega relies on specialized radiation-hardened components that are cost-prohibitive for broad academic research. In domestic robotics, Kemp et al.~\cite{kemp2022stretch} demonstrated \textit{Stretch}, an elegant mobile manipulator featuring a lightweight telescoping arm mounted on a differential base designed for close-contact human environments. Yenamandra et al.~\cite{yenamandra2023homerobot} developed \textit{HomeRobot}, benchmarking open-vocabulary mobile manipulation across navigation and pick-and-place tasks. However, these platforms require high-end host computers (e.g., Intel Core i7/GPU) and cost in excess of \$25,000, placing them beyond the reach of low-resource research laboratories.
+
+At the educational and open-source tier, platforms such as the TurtleBot 4 with OpenManipulator-X and SMARTmBOT~\cite{jo2022smartmbot} have provided accessible ROS~2 baselines. Nevertheless, they often encounter two major drawbacks: either they tether computationally heavy tasks to external workstations, or their manipulation software is loosely coupled to base navigation via unverified high-level scripts without formal handoff invariants. HazBot addresses this gap by formalizing a decoupled, low-cost architecture built entirely on commercial off-the-shelf (COTS) components with bounded verification.
+
+\begin{table*}[!t]
+\caption{Taxonomic Comparison of Representative Compact Mobile Manipulator Platforms}
+\label{tab:comparison}
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lccccccX@{}}
+\toprule
+\textbf{Platform} & \textbf{Base Type} & \textbf{Arm DOF} & \textbf{Onboard Compute} & \textbf{Primary Sensors} & \textbf{Software Stack} & \textbf{Approx. Cost} & \textbf{Architectural Focus / Key Feature} \\
+\midrule
+\textit{Vega}~\cite{bird2022vega} & Tracked & 3-DOF & Custom ARM & Rad-sensors, Cam & Proprietary & >\$35,000 & Nuclear vault debris inspection; radiation hardening. \\
+\textit{Stretch RE1}~\cite{kemp2022stretch} & Diff. Drive & 4-DOF (Prismatic) & Intel Core i7 & LiDAR, RGB-D & ROS / ROS 2 & ~\$25,000 & Lightweight telescoping arm for domestic caregiving. \\
+\textit{HomeRobot}~\cite{yenamandra2023homerobot} & Diff. Drive & 5-DOF & Workstation GPU & RGB-D, LiDAR & ROS 2 / PyBullet & >\$30,000 & Open-vocabulary perception in domestic environments. \\
+\textit{SMARTmBOT}~\cite{jo2022smartmbot} & Mecanum & None (Mobile) & Raspberry Pi 4 & 2D LiDAR, Cam & ROS 2 Humble & ~\$600 & Omnidirectional education platform without manipulation. \\
+\textit{TurtleBot 4 + Arm} & Diff. Drive & 4-DOF & Raspberry Pi 4 & 2D LiDAR, OAK-D & ROS 2 Galactic & ~\$2,800 & General academic research; high hardware dependency. \\
+\textbf{HazBot (Ours)} & \textbf{Diff. Drive} & \textbf{4-DOF (Artic.)} & \textbf{Raspberry Pi 4} & \textbf{2D LiDAR, CSI Cam} & \textbf{ROS 2 Jazzy} & \textbf{<\$450} & \textbf{Decoupled dual-Arduino buses, verified safety interlocks, and full autonomous retrieval pipeline.} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Embedded Object Detection and Sensor Fusion at the Edge}
+Real-time object localization on single-board computers demands highly optimized neural network architectures. MobileNetV2~\cite{sandler2018mobilenetv2} introduced inverted residual blocks with linear bottlenecks, drastically reducing multiply-accumulate (MAC) operations. Single Shot MultiBox Detector (SSD)~\cite{liu2016ssd} and the YOLO series~\cite{redmon2016yolo} unified detection into single-stage regression frameworks capable of bounding box proposal in real time. Recent benchmarking by Alqahtani et al.~\cite{alqahtani2026edge} showed that INT8 quantization applied to lightweight backbones enables near-30\,FPS inference on ARM Cortex-A72 cores without dedicated neural processing units (NPUs).
+
+While RGB-D cameras (e.g., Intel RealSense, OAK-D) simplify spatial coordinate recovery, their high USB 3.0 bandwidth consumption, thermal throttling, and vulnerability to optical saturation under harsh field illumination pose operational liabilities on battery-powered rovers. HazBot utilizes a complementary sensory pairing: a 2D planar LiDAR for high-accuracy range and route clearance, fused with a 2D monocular CSI camera for angular bearing and semantic classification, achieving 3D spatial target estimation without RGB-D overhead.
+
+\subsection{Middleware, Distributed Navigation, and Safety Coordination}
+Modern robotics middleware has evolved from monolithic frameworks to distributed, quality-of-service (QoS) aware paradigms. ROS~2~\cite{macenski2022ros2} replaced the centralized master architecture of ROS~1 with the Data Distribution Service (DDS), providing deterministic, multi-threaded communication across heterogeneous network topologies. In autonomous navigation, the Nav2 stack and SLAM Toolbox~\cite{macenski2020marathon2,macenski2021slamtoolbox} provide industrial-grade localization and obstacle mapping.
+
+However, coordinating base navigation and arm actuation typically relies on state-machine engines such as SMACH~\cite{bohren2011smach} or behavior trees. While flexible, behavior trees can produce unmodeled edge cases when sensory inputs fluctuate near phase thresholds. Nav2's Collision Monitor~\cite{nav2collision} and the community \code{twist\_mux}~\cite{twistmux} utility introduce emergency velocity suppression, but they do not enforce structural guarantees between manipulator deployment and wheel locomotion. HazBot introduces explicit contract gates that interlock base motion and arm operations, preventing concurrent motion risks and guaranteeing verified state transitions.

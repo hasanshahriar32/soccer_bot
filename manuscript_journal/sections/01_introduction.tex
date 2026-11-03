@@ -1,0 +1,35 @@
+\section{Introduction}
+\label{sec:intro}
+
+\IEEEPARstart{M}{obile} manipulators capable of locating, approaching, grasping, and transporting physical objects play an indispensable role in safety-critical domains such as explosive ordnance disposal (EOD), hazardous waste containment, chemical spill response, and nuclear decommissioning~\cite{bird2022vega}. In these operational settings, human intervention presents unacceptable biological or radiological exposure risks. Consequently, robotic systems must execute multi-stage missions autonomously or semi-autonomously under supervisory teleoperation.
+
+However, existing field mobile manipulators predominantly fall into two extreme categories. On one end, commercial and high-end research platforms---such as Boston Dynamics Spot Arm, Fetch, and Stretch~\cite{kemp2022stretch}---provide high precision and rich sensing suites, but their prohibitive cost (\$15,000 to \$80,000+), substantial weight, and proprietary interfaces restrict widespread field deployment, rapid field modification, and academic experimentation. On the other end, low-cost educational mobile robots (e.g., hobbyist rovers with simple gripper attachments) often lack architectural formalization, provide no safety interlocks between mobility and manipulation, and rely on monolithic scripts that fail catastrophically when sensor frames drop or command gateways silently saturate.
+
+A fundamental engineering challenge in compact mobile manipulation lies at the interface between \textit{perceptual evidence} and \textit{permission to act}. In physical systems, components that function reliably in isolation can produce systemic mission failures when integrated. For example:
+\begin{itemize}
+    \item A visual detector proposing an object candidate may suffer from latency, leading the mobile base to navigate toward a stale spatial coordinate;
+    \item An actuator gateway translating Cartesian or differential velocity commands may discard command magnitudes or fail to handle stationary-wheel transitions, causing overshooting;
+    \item A mobile base docking slightly out of position may place the target object outside the reachable contact envelope of the articulated manipulator;
+    \item Concurrent actuation of high-current DC drive motors and positioning servos can induce transient voltage drops on single-board computers (SBCs), causing system brownouts or corrupted serial communication packets.
+\end{itemize}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{hazbot_architecture.pdf}
+\caption{HazBot's four-subsystem edge architecture. The Raspberry Pi 4 serves as the central onboard compute hub, hosting camera inference and sensor stream relays. Solid arrows represent physical hardware interfaces (CSI-2 ribbon, USB--UART serial buses, and dual DC motor/servo channels), while dashed arrows indicate software dataflow across ROS 2 Jazzy DDS topics and TCP/IP sockets. Hardware modules are depicted functionally rather than to physical scale.}
+\label{fig:architecture}
+\end{figure*}
+
+To bridge this divide, this paper introduces \textbf{HazBot}, an open-source, edge-integrated mobile manipulation platform built around an embedded single-board computer (Raspberry Pi), dedicated auxiliary microcontrollers, and a modular ROS~2 architecture. Rather than treating autonomy as an unconstrained monolithic program, HazBot formalizes the interaction among four distinct subsystems: (i) planar LiDAR laser ranging, (ii) differential wheel drive, (iii) native onboard camera inference, and (iv) an articulated four-servo robotic manipulator.
+
+To rigorously evaluate the complete perception--mobility--manipulation pipeline without introducing chemical or physical hazards during system development, we adopt a structured surrogate methodology: dynamic ball retrieval and an autonomous competitive soccer match mission. In this surrogate context, tennis and cricket balls serve as safe, dimensioned target surrogates requiring accurate 3D visual detection, bearing alignment, millimeter-scale docking, claw grasping, and transport to a designated deposit goal.
+
+This paper makes four primary contributions:
+\begin{enumerate}
+    \item \textbf{A Decoupled Four-Subsystem Edge Architecture}: We present a fully documented, open-source hardware and software architecture (Fig.~\ref{fig:architecture}) that separates real-time motor and servo pulsing (delegated to dedicated Arduino microcontrollers) from high-level perception, LiDAR SLAM, and mission state management on a single-board computer.
+    \item \textbf{Analytical Modeling and High-Density Workspace Characterization}: We derive closed-form Denavit--Hartenberg (D-H) kinematics for the 4-DOF manipulator and differential base, validating the numerical reachability envelope over 68,921 joint-space poses and evaluating ground collision constraints.
+    \item \textbf{A Formally Verified Seven-Phase Coordination Model}: We formulate a multi-phase retrieval state machine equipped with explicit safety invariants (e.g., base--arm mutual exclusion and sensor freshness contracts). Through bounded exhaustive verification of 28,672 phase--observation valuations, we prove the absence of contract-violating command outputs and demonstrate vulnerability under condition ablations.
+    \item \textbf{Empirical Actuator Gateway Semantics and Dynamic Pipeline Implementation}: We evaluate the isolated wheel and servo command translation layers across 261,121 velocity pairs to expose magnitude-loss and boundary anomalies. Furthermore, we implement and demonstrate the full dynamic pipeline on physical hardware with a responsive, zero-scroll web teleoperation interface and onboard LCD radar HUD.
+\end{enumerate}
+
+The remainder of this paper is structured as follows. Section~\ref{sec:related} reviews related literature in compact mobile manipulation, edge perception, and mission coordination. Section~\ref{sec:arch} presents the system architecture, hardware specifications, and communication topology. Section~\ref{sec:kinematics} derives the mathematical models for the differential base and robotic arm. Section~\ref{sec:perception} describes native visual inference and LiDAR sensor fusion. Section~\ref{sec:coordination} details the seven-phase reference mission and safety invariants. Section~\ref{sec:eval} presents extensive experimental evaluations and verification results. Section~\ref{sec:discussion} discusses engineering trade-offs and operational lessons, and Section~\ref{sec:conclusion} concludes the paper.

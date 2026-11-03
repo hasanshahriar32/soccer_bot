@@ -1,0 +1,119 @@
+\section{Kinematics and Modeling}
+\label{sec:kinematics}
+
+Accurate spatial coordination between the mobile base and the mounted manipulator requires formal geometric kinematics. This section derives the kinematics of both the differential drive platform and the 4-DOF articulated manipulator.
+
+\subsection{Differential Drive Base Kinematics}
+Let $\{O, X_I, Y_I\}$ denote the fixed global inertial reference frame and $\{R, X_B, Y_B\}$ denote the local robot chassis frame attached at the midpoint of the wheel axle. The configuration of the robot in 2D space is represented by the pose vector $\bm{p} = [x, y, \theta]^T \in SE(2)$, where $\theta$ denotes the heading angle relative to $X_I$.
+
+Assuming pure rolling and no lateral slip (ideal non-holonomic constraints), the kinematic equations of motion in continuous time are:
+\begin{equation}
+\begin{bmatrix} \dot{x} \\ \dot{y} \\ \dot{\theta} \end{bmatrix} = 
+\begin{bmatrix} \cos\theta & 0 \\ \sin\theta & 0 \\ 0 & 1 \end{bmatrix} 
+\begin{bmatrix} v \\ \omega \end{bmatrix},
+\label{eq:unicycle}
+\end{equation}
+where $v$ is the forward linear velocity along $X_B$ and $\omega$ is the yaw rate.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{hazbot_arm_geometry.pdf}
+\caption{Analytical kinematics model of the HazBot 4-DOF manipulator at zero configuration, depicting joint axes of rotation ($q_b, q_s, q_e$), link lengths ($L_1=L_2=0.100$\,m), and the fixed wrist origin coordinate frame. Inset shows the 1,681 zero-yaw reachable workspace samples and the physical ground plane exclusion boundary ($z=0$).}
+\label{fig:arm_kinematics}
+\end{figure}
+
+The physical chassis uses two independently driven wheels of radius $R = 0.033$\,m separated by a track gauge $b = 0.210$\,m. The forward mapping from wheel angular rates $(\dot{\phi}_L, \dot{\phi}_R)$ to body twist $(v, \omega)$ is:
+\begin{equation}
+v = \frac{R}{2}\left(\dot{\phi}_R + \dot{\phi}_L\right), \quad 
+\omega = \frac{R}{b}\left(\dot{\phi}_R - \dot{\phi}_L\right).
+\label{eq:diff_fwd}
+\end{equation}
+Conversely, the inverse differential drive mapping is given by:
+\begin{equation}
+\dot{\phi}_L = \frac{v - \frac{b}{2}\omega}{R}, \quad 
+\dot{\phi}_R = \frac{v + \frac{b}{2}\omega}{R}.
+\label{eq:diff_inv}
+\end{equation}
+
+For discrete digital implementation on the Raspberry Pi and microcontrollers with sampling period $\Delta t$, the pose is updated via second-order Runge--Kutta integration:
+\begin{align}
+\Delta\theta &= \omega_k \Delta t, \\
+x_{k+1} &= x_k + v_k \Delta t \cos\left(\theta_k + \frac{\Delta\theta}{2}\right), \\
+y_{k+1} &= y_k + v_k \Delta t \sin\left(\theta_k + \frac{\Delta\theta}{2}\right), \\
+\theta_{k+1} &= \theta_k + \Delta\theta.
+\end{align}
+
+\subsection{4-DOF Manipulator Forward Kinematics}
+The mounted manipulator consists of a revolute base yaw joint, shoulder pitch joint, elbow pitch joint, and a linearly actuated parallel-jaw gripper. Figure~\ref{fig:arm_kinematics} depicts the kinematic chain at the zero configuration ($q_b = 0, q_s = 0, q_e = 0$).
+
+The shoulder origin is mounted at offset $\bm{p}_{\text{base}} = [x_0, y_0, z_0]^T = [0.100, 0.0, 0.155]^T$\,m relative to the axle center of the differential base. Both structural links have equal length $L_1 = L_2 = 0.100$\,m. Using the standard Denavit--Hartenberg (D-H) convention~\cite{craig2005introduction}, each joint transformation matrix from frame $i-1$ to frame $i$ is parameterized by link length $a_i$, link twist $\alpha_i$, link offset $d_i$, and joint angle $\theta_i$:
+\begin{equation}
+\bm{T}_{i-1}^i = 
+\begin{bmatrix}
+\cos\theta_i & -\sin\theta_i\cos\alpha_i & \sin\theta_i\sin\alpha_i & a_i\cos\theta_i \\
+\sin\theta_i & \cos\theta_i\cos\alpha_i & -\sin\theta_i\sin\alpha_i & a_i\sin\theta_i \\
+0 & \sin\alpha_i & \cos\alpha_i & d_i \\
+0 & 0 & 0 & 1
+\end{bmatrix}.
+\label{eq:dh_matrix}
+\end{equation}
+
+\begin{table}[!t]
+\caption{Denavit--Hartenberg Parameters for the HazBot Manipulator}
+\label{tab:dh_params}
+\centering
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}lccccc@{}}
+\toprule
+\textbf{Link $i$} & \textbf{Joint Variable} & $a_i$\,(m) & $\alpha_i$\,(rad) & $d_i$\,(m) & \textbf{Operating Limits}\,(rad) \\
+\midrule
+1 (Base) & $\theta_1 = q_b$ & 0.000 & $+\pi/2$ & 0.155 & $[-\pi/2, +\pi/2]$ \\
+2 (Shoulder) & $\theta_2 = q_s$ & 0.100 & 0.000 & 0.000 & $[-0.50, +2.62]$ \\
+3 (Elbow) & $\theta_3 = q_e$ & 0.100 & 0.000 & 0.000 & $[-\pi/2, +2.62]$ \\
+4 (Wrist) & Fixed ($\theta_4 = 0$) & 0.000 & 0.000 & 0.000 & Fixed end-effector \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:dh_params} presents the specific kinematic parameters. Expanding the cumulative product $\bm{T}_0^3 = \bm{T}_0^1 \bm{T}_1^2 \bm{T}_2^3$ yields the closed-form Cartesian coordinates of the wrist origin $[x_w, y_w, z_w]^T$ in the mobile base coordinate frame:
+\begin{align}
+r &= L_1 \sin q_s + L_2 \cos(q_s + q_e), \label{eq:wrist_r} \\
+x_w &= 0.100 + r \cos q_b, \label{eq:wrist_x} \\
+y_w &= r \sin q_b, \label{eq:wrist_y} \\
+z_w &= 0.155 + L_1 \cos q_s - L_2 \sin(q_s + q_e). \label{eq:wrist_z}
+\end{align}
+
+Equations~(\ref{eq:wrist_r})--(\ref{eq:wrist_z}) establish that the radial extension from the shoulder axis is bounded strictly by the link-sum:
+\begin{equation}
+r_{\text{max}} = L_1 + L_2 = 0.200\,\text{m}.
+\end{equation}
+
+\subsection{Analytical Inverse Kinematics for Planar Reaching}
+To grasp a target located at 3D point $\bm{p}_t = [x_t, y_t, z_t]^T$ relative to the mobile base, the controller computes the joint angles analytically. First, the base yaw angle $q_b$ directly aligns the arm with the vertical plane containing the target:
+\begin{equation}
+q_b = \operatorname{atan2}\left(y_t, x_t - 0.100\right).
+\label{eq:ik_qb}
+\end{equation}
+
+Within the planar sagittal reach cross-section, the target coordinates $(r_t, z_t')$ relative to the shoulder joint center $(0.100, 0, 0.155)$ are:
+\begin{equation}
+r_t = \sqrt{(x_t - 0.100)^2 + y_t^2}, \quad z_t' = z_t - 0.155.
+\end{equation}
+Applying the law of cosines to the triangle formed by $L_1$, $L_2$, and the reach distance $D = \sqrt{r_t^2 + (z_t')^2}$:
+\begin{equation}
+\cos\beta = \frac{L_1^2 + L_2^2 - D^2}{2 L_1 L_2},
+\end{equation}
+from which the elbow angle $q_e$ and shoulder angle $q_s$ are solved in closed form:
+\begin{align}
+q_e &= \arccos\left(\frac{D^2 - L_1^2 - L_2^2}{2 L_1 L_2}\right) - \frac{\pi}{2}, \\
+q_s &= \operatorname{atan2}(r_t, z_t') - \operatorname{atan2}(L_2\cos q_e, L_1 + L_2\sin q_e).
+\end{align}
+
+\subsection{Ground Collision and Self-Occlusion Boundaries}
+A critical requirement for physical survivability is preventing the end-effector from striking the ground ($z \le 0$) or the robot's front chassis ($x \le 0.120$\,m, $|y| \le 0.080$\,m). From Eq.~(\ref{eq:wrist_z}), the admissible joint space $\mathcal{Q}_{\text{safe}} \subset \mathbb{R}^3$ is formally constrained by the ground boundary invariant:
+\begin{align}
+\mathcal{Q}_{\text{safe}} = \{ (q_b, q_s, q_e) \mid 0.155 &+ L_1 \cos q_s \nonumber \\
+&- L_2 \sin(q_s + q_e) \ge z_{\text{min}} \},
+\label{eq:ground_invariant}
+\end{align}
+where $z_{\text{min}} = 0.015$\,m provides a 15\,mm clearance margin above ground level to account for chassis suspension compression during deceleration.
