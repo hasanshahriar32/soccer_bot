@@ -1,0 +1,14 @@
+{
+  "analysis": "Host-side C++ unit test compiling verbatim soccer_bot_motor_driver.ino",
+  "compiler": "g++ -std=c++17 -Wall -Wextra -Werror",
+  "date": "2026-12-29",
+  "pwm_frames_verified": 261121,
+  "mixed_zero_frames_verified": 1020,
+  "clamping_tests_passed": 5,
+  "malformed_and_overflow_safe_stops": 8,
+  "legacy_command_preset_checks": 25,
+  "watchdog_active_at_ms": 750,
+  "watchdog_stopped_at_ms": 751,
+  "passed": true,
+  "scope": "Software-mocked Arduino API execution only; AVR target compilation (avr-gcc/arduino-cli) and loaded physical RPM tracking remain pending hardware work."
+}

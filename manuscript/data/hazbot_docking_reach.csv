@@ -1,0 +1,6 @@
+height_label,z_m,max_on_axis_wrist_x_m,max_on_axis_jaw_tip_bound_x_m,corridor_samples,wrist_reachable_count,wrist_reachable_pct,jaw_tip_upper_bound_count,jaw_tip_upper_bound_pct
+ground_z0,0.0,0.2264,0.3392,4331,0,0.0,4331,100.0
+tennis_ball_center,0.0335,0.2589,0.3578,4331,394,9.1,4331,100.0
+cricket_ball_center,0.036,0.2607,0.359,4331,664,15.33,4331,100.0
+carry_height_80mm,0.08,0.2854,0.375,4331,4189,96.72,4331,100.0
+shoulder_height,0.155,0.3,0.385,4331,4331,100.0,4331,100.0

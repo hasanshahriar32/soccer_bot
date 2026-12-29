@@ -1,0 +1,93 @@
+{
+  "audit_date": "2026-12-29",
+  "provenance": {
+    "saved_slam_map": "Directly verified from repository bytes: src/soccer_slam/maps/test_first_map.pgm and test_first_map.yaml",
+    "external_dataset_audit": "Co-researcher audit reported in HazBot_Review_Action_Plan.docx and HazBot_All_Results_Dataset.xlsx (D:\\ball_detector_pi\\dataset; external to this repo clone)",
+    "external_hud_snapshots": "Co-researcher log reported in soccer_bot_all_results.xlsx and HazBot_All_Results_Dataset.xlsx (4 JPEGs dated 2026-09-30; external to this repo clone)"
+  },
+  "saved_slam_map": {
+    "file": "src/soccer_slam/maps/test_first_map.pgm",
+    "date_reported": "2026-08-28",
+    "width_px": 82,
+    "height_px": 83,
+    "total_cells": 6806,
+    "resolution_m_per_px": 0.05,
+    "resolution_yaml_exact": 0.05000000074505806,
+    "footprint_m": [4.1, 4.15],
+    "origin_m": [-2.352759335985834, -0.8881666119282402, 0.0],
+    "occupied_cells": 145,
+    "occupied_pct": 2.13,
+    "free_cells": 1555,
+    "free_pct": 22.85,
+    "unknown_cells": 5106,
+    "unknown_pct": 75.02,
+    "ground_truth_available": false,
+    "note": "Map coverage only; no tape-measured room ground truth, encoder odometry, or loop-closure error."
+  },
+  "external_dataset_audit": {
+    "classes": {"0": "tennis_ball", "1": "cricket_ball"},
+    "total_image_label_pairs": 11718,
+    "train": {"pairs": 10116, "boxes_parsed": false, "note": "File-count verified; full NTFS per-box scan skipped."},
+    "val": {
+      "pairs": 1138,
+      "empty_labels": 0,
+      "bad_lines": 0,
+      "tennis_ball_boxes": 512,
+      "cricket_ball_boxes": 708,
+      "total_boxes": 1220,
+      "class_ratio_min_max": 0.723,
+      "in_1_to_4m_area_band_pct": 100.0,
+      "median_area_pct": 2.95
+    },
+    "test": {
+      "pairs": 464,
+      "empty_labels": 0,
+      "bad_lines": 0,
+      "tennis_ball_boxes": 176,
+      "cricket_ball_boxes": 324,
+      "total_boxes": 500,
+      "class_ratio_min_max": 0.543,
+      "in_1_to_4m_area_band_pct": 100.0,
+      "median_area_pct": 2.28
+    },
+    "weights_present": false,
+    "moderate_test_imbalance_flag": true
+  },
+  "external_hud_snapshots_n4": {
+    "date": "2026-09-30",
+    "frames": [
+      {"file": "frame_test.jpg", "time": "11:11:09", "hud_fps": 0.2, "implied_ms": 5000.0, "detections": 0, "label": "TN"},
+      {"file": "frame_test_2.jpg", "time": "11:11:25", "hud_fps": 0.2, "implied_ms": 5000.0, "detections": 0, "label": "TN"},
+      {"file": "frame_test_3.jpg", "time": "11:14:20", "hud_fps": 1.1, "implied_ms": 909.1, "detections": 0, "label": "TN"},
+      {"file": "camera_rerun_frame.jpg", "time": "12:27:44", "hud_fps": 0.8, "implied_ms": 1250.0, "detections": 1, "detail": "Cricket Ball 63% | 0.20 m (OPT)", "label": "TP"}
+    ],
+    "fps_min": 0.2,
+    "fps_max": 1.1,
+    "fps_mean": 0.575,
+    "implied_latency_range_ms": [909.1, 5000.0],
+    "tp": 1,
+    "tn": 3,
+    "fp": 0,
+    "fn": 0,
+    "statistical_accuracy_claim_allowed": false,
+    "note": "Anecdotal n=4 snapshots (only 1 positive frame); must NOT be reported as general Precision/Recall/F1."
+  },
+  "thread_count_reconciliation": {
+    "external_ball_detector_pi_copy": 4,
+    "this_repo_checked_in_script": 2,
+    "dashboard_screenshot_overlay": "FPS: 1.2 | INT8 TFLite (4 threads)",
+    "reason_reported_for_2_threads": "Mitigate Raspberry Pi 3B undervoltage warnings (Sep. 24, 2026)"
+  },
+  "still_missing_physical_trials": [
+    "Retrieval_Trials (0 logged)",
+    "Detector_Eval full 464-image test split (best.pt / model_int8.tflite absent)",
+    "Wheel_Rate_Tracking (0 RPM tests logged; encoders INPUT_PULLUP only)",
+    "SLAM_And_Map ground-truth / loop-closure (0 runs logged)",
+    "Arm_Trials pick/place cycles (0 logged)"
+  ],
+  "excluded_unverified_artifacts": [
+    "Soccer_Bot_-_Real-Time_YDLidar_&_Vision_Monitor.png (2026-08-11 matplotlib plot, not live capture)",
+    "RViz2_-_ROS_2_3D_Robot_Visualizer_(Fixed_Frame__laser_frame).png (2026-08-11 matplotlib mockup)",
+    "SETUP_AND_MOUNTING_GUIDE.md 58 ms / 14-18 FPS estimate (no raw logs)"
+  ]
+}

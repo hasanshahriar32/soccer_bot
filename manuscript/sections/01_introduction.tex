@@ -1,15 +1,21 @@
 \section{Introduction}
-Moving a suspect object away from people requires locating it, navigating toward it, positioning a gripper, transporting it and confirming release. Components can function in isolation while the complete task remains unreliable: detections become stale, gateways discard command magnitude, and navigation goals may lie outside the arm's contact workspace. The central engineering problem is the relationship between subsystem evidence and permission to act.
+Retrieving a suspect object from a hazardous area couples four functions: target detection, navigation to a docking pose, grasping/transport, and release confirmation. Modules can work individually yet fail at their boundaries when detections go stale, serial gateways drop stop frames or magnitudes, or navigation halts outside arm reach. Reliability therefore hinges on explicit contracts linking subsystem evidence to actuator commands.
 
-Mobile robots support nuclear decommissioning~\cite{bird2022vega}, while compact manipulators integrate mobility and reach~\cite{kemp2022stretch}. HazBot studies an accessible embedded implementation with four Pi-centered subsystems: navigation, wheel control, native visual inference and manipulation. Dedicated controllers separate sensor acquisition and actuator signaling from mission decisions.
+Prior field robots such as Vega highlight environment-specific engineering for nuclear decommissioning~\cite{bird2022vega}, while Stretch demonstrates compact coupling of base stability and arm reach~\cite{kemp2022stretch}. HazBot investigates an accessible 2.41\,kg Raspberry Pi~3B-centered architecture separating high-level laptop/coordination logic from dedicated embedded controllers for ranging, drive, and manipulation. A nonhazardous ball surrogate provides the task context; appearance recognition proposes candidates, while external task authority grants handling permission.
 
-The application is retrieval of designated objects from a potentially hazardous area. Visual recognition proposes a candidate; task authority determines whether it may be handled and where it should be deposited. Appearance alone does not establish chemical, radiological or biological properties. Ball-based simulated control supplies the nonhazardous surrogate context.
+This work presents the architecture specification, software/firmware defect remediation, and offline verification; physical retrieval trials, detector benchmarking, SLAM accuracy, and loaded wheel-rate tracking are left to future hardware evaluation. Our four contributions are:
+\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\topsep}{1pt}
+\item Documented four-subsystem architecture (Fig.~\ref{fig:architecture}), prototype strip (Fig.~\ref{fig:prototype}), and evaluation-status matrix (Table~\ref{tab:interfaces}) plus external dataset/HUD audit (Table~\ref{tab:dataset_hud}).
+\item Wheel-gateway fix (\code{M:<l>,<r>}, 0.75\,s watchdog) verified exhaustively in Python and host-compiled C++ firmware (Section~\ref{sec:results_gw}).
+\item Closed-loop product-automaton verifier with delayed braking, arm latency, causal grip, observation ages, link dropout, Tarjan SCC analysis, and six fault mutations (Section~\ref{sec:results_mc}).
+\item URDF kinematics, sensor/power envelopes (Fig.~\ref{fig:analytics}), saved map coverage, and a standardized trial logger.
+\end{enumerate}
 
-The paper makes three contributions. First, it specifies a Pi-centered four-subsystem architecture (Fig.~\ref{fig:architecture}) with explicit physical interfaces and separate drive, arm and ranging controller paths. Second, it defines a seven-phase reference coordinator with observable prerequisites for mobility--manipulation handoffs. Third, it provides reproducible model and source analyses that connect these prerequisites to wrist geometry and actual command semantics. The evaluation establishes properties of the discrete coordinator and source models, providing a traceable basis for subsequent physical retrieval experiments.
+The remainder of the paper covers related work (Section~II), architecture and integration audit (Section~III), coordination/verification methods (Section~IV), results (Section~V), research frontiers (Section~VI), and conclusions (Section~VII).
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{hazbot_architecture.pdf}
-\caption{HazBot's four-subsystem architecture. The Raspberry Pi performs onboard computation and interfaces with a direct CSI camera, a LiDAR sensor controller, a dedicated drive Arduino, and a separate arm Arduino. Solid paths identify physical interfaces and dashed paths show software data flow. Glyphs identify functional hardware rather than a scale assembly. The complete mission coordinator is evaluated as a reference model.}
+\caption{HazBot's four-subsystem architecture. The Raspberry Pi~3B streams CSI camera and LiDAR data to a laptop for SLAM, computation, and visualization (optional onboard TFLite script also supported) and drives separate Arduino controllers for the L293D wheel stage and servo arm. Solid paths denote physical interfaces; dashed paths denote software data flow.}
 \label{fig:architecture}
 \end{figure*}

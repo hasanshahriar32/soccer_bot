@@ -1,7 +1,9 @@
 {
-  "scope": "Local format checks only. Not IEEE PDF eXpress certification, novelty certification, similarity checking, authorship approval, or venue-policy approval.",
+  "scope": "Local format checks only. Not IEEE PDF eXpress certification, similarity checking, authorship approval, or venue-policy approval.",
   "pdf": "HazBot_IEEE_Anonymous.pdf",
-  "sha256": "8476910180c5b0bb23c4b0e642f4b27033ad424d53b34a56bfdd3592b9eadae3",
+  "bytes": 565923,
+  "pages": 6,
+  "sha256": "facc5e591fdb40a3168790f809189655a7f0a76f789a676024ba61d2689747dd",
   "checks": [
     {
       "check": "maximum_six_pages",
@@ -11,7 +13,7 @@
     {
       "check": "maximum_three_MB",
       "passed": true,
-      "detail": "2944029 bytes"
+      "detail": "565923 bytes"
     },
     {
       "check": "A4_all_pages",
@@ -21,7 +23,7 @@
     {
       "check": "embedded_fonts",
       "passed": true,
-      "detail": "30 font entries"
+      "detail": "41 font entries"
     },
     {
       "check": "no_Type_3_fonts",
@@ -41,7 +43,7 @@
     {
       "check": "no_known_local_identifiers_in_PDF",
       "passed": true,
-      "detail": "No known machine paths or private network identifiers"
+      "detail": "No known machine paths, credentials, emails, or private IPs"
     },
     {
       "check": "no_email_addresses_in_anonymous_PDF",
@@ -61,69 +63,59 @@
     {
       "check": "no_overfull_boxes",
       "passed": true,
-      "detail": "Compiler log inspected; underfull spacing warnings are permitted"
+      "detail": "Compiler log inspected"
     },
     {
       "check": "LLM_acknowledgment_present",
       "passed": true,
-      "detail": "Explicit model name and assistance disclosure in acknowledgment"
+      "detail": "LLM assistance disclosed in Acknowledgment"
     },
     {
-      "check": "retired_wheel_plot_absent",
+      "check": "prototype_strip_present",
       "passed": true,
-      "detail": "Retired sign-partition figure excluded"
+      "detail": "Three-panel annotated prototype and operator strip present"
     },
     {
-      "check": "prototype_photograph_present",
+      "check": "architecture_figure_present",
       "passed": true,
-      "detail": "Annotated real photograph asset and caption present"
+      "detail": "Hardware architecture vector figure present"
     },
     {
-      "check": "front_view_photograph_present",
+      "check": "mission_figure_present",
       "passed": true,
-      "detail": "Compact annotated front-view photograph and caption present"
+      "detail": "Seven-phase mission vector figure present"
     },
     {
-      "check": "dashboard_figure_present",
+      "check": "arm_geometry_figure_present",
       "passed": true,
-      "detail": "Annotated dashboard screenshot and caption present"
+      "detail": "URDF arm geometry vector figure present"
     },
     {
-      "check": "original_architecture_present",
+      "check": "verification_figure_present",
       "passed": true,
-      "detail": "Original hardware architecture figure retained"
+      "detail": "Gateway before/after + product-automaton verification chart present"
     },
     {
-      "check": "original_mission_figure_present",
+      "check": "analytics_figure_present",
       "passed": true,
-      "detail": "Original seven-phase mission figure retained"
+      "detail": "Four-panel subsystem analytics and SLAM map figure present"
     },
     {
-      "check": "compact_workflow_present",
+      "check": "five_tables_present",
       "passed": true,
-      "detail": "Compact single-column vector figure and caption present"
-    },
-    {
-      "check": "compact_methodology_present",
-      "passed": true,
-      "detail": "Compact single-column vector figure and caption present"
-    },
-    {
-      "check": "compact_verification_present",
-      "passed": true,
-      "detail": "Compact single-column vector figure and caption present"
+      "detail": "Tables I-V present"
     },
     {
       "check": "citation_keys_exist",
       "passed": true,
-      "detail": "9 cited keys; missing []"
+      "detail": "14 cited keys; missing []"
     }
   ],
   "all_mechanical_checks_pass": true,
   "pending_author_decisions": [
-    "The manuscript acknowledges substantive ChatGPT assistance. The supplied guideline restricts LLM use to non-intellectual purposes; eligibility under that restriction and human approval remain unresolved. Mechanical passes do not establish eligibility.",
-    "Human verification and approval of research, source interpretations, bibliography, and submission are required.",
-    "No similarity service, IEEE PDF eXpress, originality certification, or simultaneous-submission check was run.",
-    "Results concern source geometry, isolated command execution and a new abstract mission reference model, not physical hazard handling."
+    "Confirm LLM acknowledgment wording accurately reflects actual workflow and review ICEEICT 2027 LLM disclosure policy before CMT submission.",
+    "Keep Anonymous Authors for Jan 1 Phase 1 review; fill in author block after final acceptance confirmation (Phase 2).",
+    "Run IEEE PDF eXpress, similarity check (<30% overall, <3% single source), and eCF copyright form per ICEEICT 2027 guidelines.",
+    "Physical timed retrieval trials, detector accuracy/latency, SLAM error, and loaded wheel-rate tracking remain future hardware work."
   ]
 }

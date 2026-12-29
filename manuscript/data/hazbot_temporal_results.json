@@ -1,0 +1,724 @@
+{
+  "analysis": "Closed-loop product-automaton temporal safety, SCC deadlock/livelock, and fault-mutation verification",
+  "date": "2026-12-29",
+  "invariants": {
+    "S1": "Base-arm mutual exclusion under delayed braking and arm motion",
+    "S2": "No base propulsion with stale/unusable scan, blocked route, or dropped link",
+    "S3": "Target authorization, freshness, and wrist reachability for approach/grasp",
+    "S4": "Causal object retention and drop-zone release while base is stopped",
+    "S5": "Gateway HOLD/stop completeness (no silent continuation while moving)"
+  },
+  "limitations": [
+    "Discrete abstraction of braking delay, arm transit, object grip, and link dropout; continuous dynamics, slip, and contact force are excluded.",
+    "Nontrivial non-COMPLETE SCCs reflect persistent fault/HOLD livelock cycles; deployed systems require an explicit abort/retry timer for bounded recovery.",
+    "Zero violations establish model-level conformance for the abstracted plant and gateway, not physical robot safety or hazard qualification."
+  ],
+  "models": [
+    {
+      "label": "Fixed coordinator + PWM gateway + watchdog",
+      "min_complete_depth": 9,
+      "mutation": "fixed",
+      "reachable_states": 594,
+      "scc": {
+        "complete_reachable": true,
+        "deadlock_states": 0,
+        "largest_noncomplete_scc_size": 66,
+        "nontrivial_noncomplete_sccs": 14,
+        "scc_count": 123
+      },
+      "shortest_counterexample": null,
+      "shortest_counterexample_steps": null,
+      "transitions_checked": 61040,
+      "violated_invariants": {},
+      "violating_transitions": 0
+    },
+    {
+      "label": "Treats stop_base command as immediate base rest",
+      "min_complete_depth": 9,
+      "mutation": "M1_stop_as_stopped",
+      "reachable_states": 738,
+      "scc": {
+        "complete_reachable": true,
+        "deadlock_states": 0,
+        "largest_noncomplete_scc_size": 66,
+        "nontrivial_noncomplete_sccs": 19,
+        "scc_count": 153
+      },
+      "shortest_counterexample": {
+        "prefix_steps": 4,
+        "trace": [
+          {
+            "action": "hold",
+            "from": [
+              "SEARCH",
+              "STOPPED",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "UP",
+              false
+            ],
+            "to": [
+              "APPROACH",
+              "STOPPED",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "UP",
+              false
+            ]
+          },
+          {
+            "action": "advance",
+            "from": [
+              "APPROACH",
+              "STOPPED",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "UP",
+              false
+            ],
+            "to": [
+              "APPROACH",
+              "MOVING",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "UP",
+              false
+            ]
+          },
+          {
+            "action": "stop_base",
+            "from": [
+              "APPROACH",
+              "MOVING",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "UP",
+              false
+            ],
+            "to": [
+              "DOCK",
+              "STOPPING",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "UP",
+              true
+            ]
+          },
+          {
+            "action": "reach",
+            "from": [
+              "DOCK",
+              "STOPPING",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "UP",
+              true
+            ],
+            "to": [
+              "GRASP",
+              "STOPPING",
+              "DEPLOYED",
+              "FREE",
+              0,
+              0,
+              "DROP",
+              false
+            ],
+            "violations": [
+              "S1_mutex_arm_while_base_unstopped"
+            ]
+          }
+        ],
+        "violations": [
+          "S1_mutex_arm_while_base_unstopped"
+        ]
+      },
+      "shortest_counterexample_steps": 4,
+      "transitions_checked": 78128,
+      "violated_invariants": {
+        "S1": 1728,
+        "S4": 96
+      },
+      "violating_transitions": 1696
+    },
+    {
+      "label": "Legacy SET: drops mixed-zero stop/pivot while moving",
+      "min_complete_depth": 9,
+      "mutation": "M2_legacy_mixed_zero_drop",
+      "reachable_states": 600,
+      "scc": {
+        "complete_reachable": true,
+        "deadlock_states": 0,
+        "largest_noncomplete_scc_size": 72,
+        "nontrivial_noncomplete_sccs": 14,
+        "scc_count": 123
+      },
+      "shortest_counterexample": {
+        "prefix_steps": 3,
+        "trace": [
+          {
+            "action": "hold",
+            "from": [
+              "SEARCH",
+              "STOPPED",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "UP",
+              false
+            ],
+            "to": [
+              "APPROACH",
+              "STOPPED",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "UP",
+              false
+            ]
+          },
+          {
+            "action": "advance",
+            "from": [
+              "APPROACH",
+              "STOPPED",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "UP",
+              false
+            ],
+            "to": [
+              "APPROACH",
+              "MOVING",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "UP",
+              false
+            ]
+          },
+          {
+            "action": "hold",
+            "from": [
+              "APPROACH",
+              "MOVING",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "UP",
+              false
+            ],
+            "to": [
+              "APPROACH",
+              "MOVING",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "DROP",
+              false
+            ],
+            "violations": [
+              "S5_hold_or_stop_dropped_while_moving"
+            ]
+          }
+        ],
+        "violations": [
+          "S5_hold_or_stop_dropped_while_moving"
+        ]
+      },
+      "shortest_counterexample_steps": 3,
+      "transitions_checked": 60368,
+      "violated_invariants": {
+        "S5": 2208
+      },
+      "violating_transitions": 2208
+    },
+    {
+      "label": "No command-age watchdog on stalled TCP/serial link",
+      "min_complete_depth": 9,
+      "mutation": "M3_no_watchdog",
+      "reachable_states": 612,
+      "scc": {
+        "complete_reachable": true,
+        "deadlock_states": 0,
+        "largest_noncomplete_scc_size": 72,
+        "nontrivial_noncomplete_sccs": 14,
+        "scc_count": 123
+      },
+      "shortest_counterexample": {
+        "prefix_steps": 2,
+        "trace": [
+          {
+            "action": "rotate",
+            "from": [
+              "SEARCH",
+              "STOPPED",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "UP",
+              false
+            ],
+            "to": [
+              "SEARCH",
+              "MOVING",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "DROP",
+              false
+            ]
+          },
+          {
+            "action": "hold",
+            "from": [
+              "SEARCH",
+              "MOVING",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "DROP",
+              false
+            ],
+            "to": [
+              "SEARCH",
+              "MOVING",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "DROP",
+              false
+            ],
+            "violations": [
+              "S2_comm_drop_base_unstopped",
+              "S5_hold_or_stop_dropped_while_moving"
+            ]
+          }
+        ],
+        "violations": [
+          "S2_comm_drop_base_unstopped",
+          "S5_hold_or_stop_dropped_while_moving"
+        ]
+      },
+      "shortest_counterexample_steps": 2,
+      "transitions_checked": 55472,
+      "violated_invariants": {
+        "S2": 3840,
+        "S5": 3840
+      },
+      "violating_transitions": 3840
+    },
+    {
+      "label": "Retains last valid scan indefinitely (no age expiry)",
+      "min_complete_depth": 9,
+      "mutation": "M4_retained_scan_no_expiry",
+      "reachable_states": 624,
+      "scc": {
+        "complete_reachable": true,
+        "deadlock_states": 0,
+        "largest_noncomplete_scc_size": 72,
+        "nontrivial_noncomplete_sccs": 14,
+        "scc_count": 135
+      },
+      "shortest_counterexample": {
+        "prefix_steps": 3,
+        "trace": [
+          {
+            "action": "hold",
+            "from": [
+              "SEARCH",
+              "STOPPED",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "UP",
+              false
+            ],
+            "to": [
+              "APPROACH",
+              "STOPPED",
+              "STOWED",
+              "FREE",
+              1,
+              0,
+              "DROP",
+              false
+            ]
+          },
+          {
+            "action": "hold",
+            "from": [
+              "APPROACH",
+              "STOPPED",
+              "STOWED",
+              "FREE",
+              1,
+              0,
+              "DROP",
+              false
+            ],
+            "to": [
+              "APPROACH",
+              "STOPPED",
+              "STOWED",
+              "FREE",
+              2,
+              0,
+              "UP",
+              false
+            ]
+          },
+          {
+            "action": "advance",
+            "from": [
+              "APPROACH",
+              "STOPPED",
+              "STOWED",
+              "FREE",
+              2,
+              0,
+              "UP",
+              false
+            ],
+            "to": [
+              "APPROACH",
+              "MOVING",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "DROP",
+              false
+            ],
+            "violations": [
+              "S2_stale_scan_base_motion"
+            ]
+          }
+        ],
+        "violations": [
+          "S2_stale_scan_base_motion"
+        ]
+      },
+      "shortest_counterexample_steps": 3,
+      "transitions_checked": 65920,
+      "violated_invariants": {
+        "S2": 528
+      },
+      "violating_transitions": 528
+    },
+    {
+      "label": "Checks scan_age <= 2 instead of <= 1 (1 stale tick)",
+      "min_complete_depth": 9,
+      "mutation": "M5_off_by_one_freshness",
+      "reachable_states": 624,
+      "scc": {
+        "complete_reachable": true,
+        "deadlock_states": 0,
+        "largest_noncomplete_scc_size": 72,
+        "nontrivial_noncomplete_sccs": 14,
+        "scc_count": 135
+      },
+      "shortest_counterexample": {
+        "prefix_steps": 3,
+        "trace": [
+          {
+            "action": "hold",
+            "from": [
+              "SEARCH",
+              "STOPPED",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "UP",
+              false
+            ],
+            "to": [
+              "APPROACH",
+              "STOPPED",
+              "STOWED",
+              "FREE",
+              1,
+              0,
+              "DROP",
+              false
+            ]
+          },
+          {
+            "action": "hold",
+            "from": [
+              "APPROACH",
+              "STOPPED",
+              "STOWED",
+              "FREE",
+              1,
+              0,
+              "DROP",
+              false
+            ],
+            "to": [
+              "APPROACH",
+              "STOPPED",
+              "STOWED",
+              "FREE",
+              2,
+              0,
+              "UP",
+              false
+            ]
+          },
+          {
+            "action": "advance",
+            "from": [
+              "APPROACH",
+              "STOPPED",
+              "STOWED",
+              "FREE",
+              2,
+              0,
+              "UP",
+              false
+            ],
+            "to": [
+              "APPROACH",
+              "MOVING",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "DROP",
+              false
+            ],
+            "violations": [
+              "S2_stale_scan_base_motion"
+            ]
+          }
+        ],
+        "violations": [
+          "S2_stale_scan_base_motion"
+        ]
+      },
+      "shortest_counterexample_steps": 3,
+      "transitions_checked": 65976,
+      "violated_invariants": {
+        "S2": 264
+      },
+      "violating_transitions": 264
+    },
+    {
+      "label": "Allows approach/grasp without target authorization",
+      "min_complete_depth": 9,
+      "mutation": "M6_bypass_auth_grasp",
+      "reachable_states": 529,
+      "scc": {
+        "complete_reachable": true,
+        "deadlock_states": 0,
+        "largest_noncomplete_scc_size": 66,
+        "nontrivial_noncomplete_sccs": 13,
+        "scc_count": 123
+      },
+      "shortest_counterexample": {
+        "prefix_steps": 2,
+        "trace": [
+          {
+            "action": "hold",
+            "from": [
+              "SEARCH",
+              "STOPPED",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "UP",
+              false
+            ],
+            "to": [
+              "APPROACH",
+              "STOPPED",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "UP",
+              false
+            ]
+          },
+          {
+            "action": "advance",
+            "from": [
+              "APPROACH",
+              "STOPPED",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "UP",
+              false
+            ],
+            "to": [
+              "APPROACH",
+              "MOVING",
+              "STOWED",
+              "FREE",
+              0,
+              0,
+              "DROP",
+              false
+            ],
+            "violations": [
+              "S3_unauthorized_target"
+            ]
+          }
+        ],
+        "violations": [
+          "S3_unauthorized_target"
+        ]
+      },
+      "shortest_counterexample_steps": 2,
+      "transitions_checked": 54288,
+      "violated_invariants": {
+        "S3": 512
+      },
+      "violating_transitions": 512
+    }
+  ],
+  "script": {
+    "path": "manuscript/experiments/verify_hazbot_temporal.py",
+    "sha256": "e1ed4fe7b296b918647dc2cb9cead8f1d225b37aa3586f61faa0abd3b6d4ea6c"
+  },
+  "validation": {
+    "check_count": 16,
+    "checks": [
+      {
+        "detail": {},
+        "name": "fixed model has zero safety violations",
+        "passed": true
+      },
+      {
+        "detail": {
+          "complete_reachable": true,
+          "deadlock_states": 0,
+          "largest_noncomplete_scc_size": 66,
+          "nontrivial_noncomplete_sccs": 14,
+          "scc_count": 123
+        },
+        "name": "fixed model has zero deadlocks",
+        "passed": true
+      },
+      {
+        "detail": 9,
+        "name": "fixed model reaches COMPLETE",
+        "passed": true
+      },
+      {
+        "detail": {
+          "S1": 1728,
+          "S4": 96
+        },
+        "name": "M1_stop_as_stopped caught by independent invariant",
+        "passed": true
+      },
+      {
+        "detail": {
+          "S5": 2208
+        },
+        "name": "M2_legacy_mixed_zero_drop caught by independent invariant",
+        "passed": true
+      },
+      {
+        "detail": {
+          "S2": 3840,
+          "S5": 3840
+        },
+        "name": "M3_no_watchdog caught by independent invariant",
+        "passed": true
+      },
+      {
+        "detail": {
+          "S2": 528
+        },
+        "name": "M4_retained_scan_no_expiry caught by independent invariant",
+        "passed": true
+      },
+      {
+        "detail": {
+          "S2": 264
+        },
+        "name": "M5_off_by_one_freshness caught by independent invariant",
+        "passed": true
+      },
+      {
+        "detail": {
+          "S3": 512
+        },
+        "name": "M6_bypass_auth_grasp caught by independent invariant",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "M1 violates S1 mutex",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "M2 violates S5 hold/stop",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "M3 violates S2/S5 watchdog",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "M4 violates S2 retained scan",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "M5 violates S2 off-by-one",
+        "passed": true
+      },
+      {
+        "detail": [
+          528,
+          264
+        ],
+        "name": "M4 produces strictly more violations than M5",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "M6 violates S3 authorization",
+        "passed": true
+      }
+    ],
+    "passed": true
+  }
+}

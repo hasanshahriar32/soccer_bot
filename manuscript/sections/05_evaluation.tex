@@ -1,16 +1,104 @@
 \section{Results}
-\subsection{Mission Handoffs}
-Figure~\ref{fig:verification} combines the verification procedure, ablation counts and phase-reachability results.
-\input{generated/hazbot_mission_summary}
+\subsection{Wheel and Arm Gateway Verification}
+\label{sec:results_gw}
+Table~\ref{tab:gateway} and Fig.~\ref{fig:verification_results}(a) compare the legacy \code{SET:} branch against the fixed translator across all 261,121 pairs in $[-255,255]^2$. Legacy emits only 6 distinct tokens, collapsing speed magnitudes on 99.61\% of pairs and silently dropping all 1,020 mixed-zero trims required for pivot turns and single-wheel braking corrections. The fixed gateway preserves every pair exactly (326/326 Python checks, 2,255/2,255 arm mappings) and passes verbatim \code{g++ -Wall -Wextra -Werror} firmware testing (zero warnings; watchdog trips between 750 and 751\,ms). Worst-case 12-byte \code{M:-255,-255\textbackslash n} requires 12.5\,ms on the wire at 9600\,baud (80.0\,Hz ceiling, providing $>4\times$ headroom over 10--20\,Hz control loops vs.\ 1.04\,ms legacy); translation averages 1.28\,$\mu$s/call on the host workstation.
 
-\subsection{Geometric Envelope and Docking}
-The $41^3$ grid contains 68,921 wrist poses with a link-sum bound of $0.200$\,m. Sampled height spans $-0.0316$ to $0.3549$\,m: 2,747 poses lie below modeled ground and 66,174 on or above it. These are joint-grid counts, not Cartesian volumes; above-ground poses may still violate collision or stability constraints.
+\begin{table}[t]
+\caption{Gateway and Firmware Verification: Legacy vs.\ Fixed}
+\label{tab:gateway}
+\centering\scriptsize
+\renewcommand{\arraystretch}{0.80}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+Metric (offline verification) & Legacy & Fixed \\
+\midrule
+Evaluated integer pairs $[-255,255]^2$ & 261,121 & 261,121 \\
+Distinct emitted outputs & 6 & 261,121 \\
+Exact pair-preserving outputs & 1 & 261,121 \\
+Magnitude-lost nonzero pairs & 260,100 & 0 \\
+Dropped mixed-zero pairs (no tx) & 1,020 & 0 \\
+Command-age watchdog (0.75\,s default) & No & Yes \\
+Python clamp / malformed / legacy & --- & 7/7, 11/11, 10/10 \\
+C++ host firmware frames verified & --- & 261,121/261,121 \\
+C++ clamp / bad+overflow / presets & --- & 5/5, 8/8, 25/25 \\
+C++ watchdog stop boundary & --- & 750$\to$751\,ms \\
+Arm angle mapper ($5\times451$ cases) & 2,255/2,255 & 2,255/2,255 \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-Independent forward-kinematics implementations agree over 1,013 poses within $6.8\times10^{-17}$\,m, validating numerical implementation rather than mechanical accuracy. Docking requires calibrated contact geometry and target pose; the ideal wrist envelope is a starting point for that calibration.
+\begin{table*}[t]
+\caption{Closed-Loop Product-Automaton Verification and Fault-Mutation Analysis}
+\label{tab:temporal}
+\centering\scriptsize
+\renewcommand{\arraystretch}{0.83}
+\setlength{\tabcolsep}{6pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrrrcl@{}}
+\toprule
+Model / Injected Fault & States & Trans. & Viol. & Deadl. & SCCs* & $d_{\text{cex}}$ & Invariants Violated \\
+\midrule
+Fixed baseline (PWM gateway + watchdog) & 594 & 61,040 & 0 & 0 & 14 & --- & --- \\
+M1: Treats \code{stop\_base} as immediate rest & 738 & 78,128 & 1,696 & 0 & 19 & 4 & S1, S4 \\
+M2: Legacy mixed-zero drop (link UP) & 600 & 60,368 & 2,208 & 0 & 14 & 3 & S5 \\
+M3: Missing watchdog on link \code{DROP} & 612 & 55,472 & 3,840 & 0 & 14 & 2 & S2, S5 \\
+M4: Retained scan (no age expiry) & 624 & 65,920 & 528 & 0 & 14 & 3 & S2 \\
+M5: Off-by-one scan age ($s_a \le 2$) & 624 & 65,976 & 264 & 0 & 14 & 3 & S2 \\
+M6: Target authorization bypassed & 529 & 54,288 & 512 & 0 & 13 & 2 & S3 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip\raggedright
+*Nontrivial non-\code{COMPLETE} SCCs (persistent-fault \code{HOLD} livelock cycles). \code{COMPLETE} is reachable at depth~9 in all models. $d_{\text{cex}}$: shortest counterexample prefix length (steps). Counts report reachable transitions in the discrete product automaton.
+\end{table*}
 
-\subsection{Wheel and Arm Command Semantics}
-All 261,121 wheel pairs match the sign partition. Each nonzero sign quadrant maps 65,025 pairs to one direction request, discarding magnitude. Only $(0,0)$ requests stop; 1,020 mixed-zero pairs make no sender call. Thus, a stationary-wheel/moving-wheel request is not preserved. The absence of a command request is distinct from a stop request; neither establishes subsequent actuator behavior.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{hazbot_verification_results.pdf}
+\caption{Offline verification summary generated directly from reproducible JSON artifacts. (a)~Legacy versus fixed wheel gateway across all 261,121 input pairs in $[-255,255]^2$, eliminating magnitude truncation and 1,020 silent mixed-zero drops. (b)~Closed-loop product-automaton verification comparing the fixed model (0 violations, 61,040 transitions, 0 deadlocks) against six repository-grounded fault mutations (M1--M6), annotated with violated invariants and shortest counterexample step depth $d$.}
+\label{fig:verification_results}
+\end{figure*}
 
-This limits the realization of Eq.~\ref{eq:drive}: approach and docking require deliberate discrete primitives or a magnitude-preserving, calibrated wheel-rate path. No physical speed error is measured.
+\subsection{Closed-Loop Model Checking and Fault Mutations}
+\label{sec:results_mc}
+Table~\ref{tab:temporal} and Fig.~\ref{fig:verification_results}(b) summarize the product-automaton results. The fixed model yields \textbf{0 violations} and \textbf{0 deadlocks} across 594 states and 61,040 transitions (\code{COMPLETE} at depth~9). Each mutation exposes a distinct failure in 2--4 steps: \textbf{M1} conflates \code{stop\_base} with rest, triggering premature \code{reach} while \code{STOPPING} (\textbf{S1}, step~4); \textbf{M2} isolates mixed-zero drops on an \code{UP} link (\textbf{S5} only, 2,208); \textbf{M3} cascades link \code{DROP} without watchdog expiry into \textbf{S2}/\textbf{S5} (3,840, step~2); \textbf{M4} doubles the violations of off-by-one bug \textbf{M5} (528 vs.\ 264); and \textbf{M6} breaks authorization (\textbf{S3}) without violating mutex. Tarjan SCC analysis flags 14 persistent-fault \code{HOLD} livelocks; scaling \code{AGE\_MAX} 1$\to$5 grows linearly (312$\to$846 states, 59.0$\to$149.2\,ms host CPU, constant 14 SCCs). The original $7\times2^{12}=28{,}672$ table yields 0/480/128/288 violations (109/109 checks).
 
-All 2,255 arm cases match the independent clamp/reversal specification. The base-yaw command retains direction, shoulder and elbow mappings reverse direction, and gripper commands are clamped to their declared range. Mapping commands to modeled angles still requires calibration. All 29 geometry/interface checks pass. The two detector labels confirm only the surrogate configuration, not recognition accuracy.
+\subsection{Subsystem Envelopes, Sensor Limits, and Endurance}
+\label{sec:results_limits}
+Figure~\ref{fig:analytics} and Table~\ref{tab:kinematics} synthesize the URDF, sensor, UART, and datasheet limits. Across 68,921 poses, wrist height spans $[-0.0316,0.3549]$\,m (2,747 below ground, 3.99\%; Fig.~\ref{fig:workspace}; FK delta $6.8\times10^{-17}$\,m). Exact IK caps tennis-ball-height ($z=33.5$\,mm) reach at 0.2589\,m---\textbf{9.10\%} of the $[0.255,0.285]\!\times\![-0.035,0.035]$\,m corridor (15.33\% cricket; 0\% ground)---so all three stop thresholds (0.270, 0.305, 0.350\,m) rely on the $+0.085$\,m jaw extension.
+
+Using~(\ref{eq:limits}), $\pm1$\,px pinhole jitter exceeds the 15\,mm corridor half-width past $r^*=0.732$\,m ($\pm2$\,px: 0.517\,m), and host $\pm0.12$\,rad LiDAR clutter exceeds 50\% past 0.558\,m (edge $\pm2^\circ$: 1.919\,m; Fig.~\ref{fig:analytics}b), favoring inward corridor shifts and LiDAR/depth handoff inside 0.7\,m. On the 2.41\,kg base, L293D's 2.6\,V drop ($3\!\times\!4$\,V$\to$9.4\,V) caps 20:1--100:1 speeds at 0.130--0.731\,m/s (80\%--90\% margin; $\approx$1.2\,A stall = \textbf{2.0$\times$} cont.\ limit); ideal 15\,cm watchdog stopping ($a=1$\,m/s$^2$) caps speed at 0.176\,m/s. The 2,000\,mAh Pi~3B/X4 bank (7.4\,Wh, 5.0\,W, 3.7\,V rating) limits endurance to 1.18--1.33\,h (Fig.~\ref{fig:analytics}c), under 18\% of the arm bank (7.40--8.33\,h).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{hazbot_subsystem_analytics.pdf}
+\caption{Subsystem analytical, datasheet, and artifact profiles. (a)~URDF wrist reach vs.\ height against corridor $[0.255,0.285]$\,m and stop thresholds. (b)~Pinhole error ($\pm1$, $\pm2$\,px; 1.5\,cm limit) and host $\pm0.12$\,rad LiDAR clutter. (c)~3-rail endurance (80\%--90\% margin, 3.7\,V rating; *2--2.6\,Ah). (d)~Saved \code{test\_first\_map.pgm} ($82\!\times\!83$, 0.050\,m/px).}
+\label{fig:analytics}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Subsystem Limits, Datasheet Bounds, and Benchmark Status}
+\label{tab:kinematics}
+\centering\scriptsize
+\renewcommand{\arraystretch}{0.80}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedleft\arraybackslash}p{2.95cm}@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textit{Offline kinematics, perception, UART, and drive bounds}} \\
+\midrule
+Wrist $z$ range / below-ground ($41^3$) & $[-0.032,0.355]$\,m / 3.99\% \\
+FK error / corridor ($z$=33.5\,mm) & $6.8\!\times\!10^{-17}$\,m / 9.10\% \\
+Pinhole $r^*$ / LiDAR 50\% bg & 0.732\,m / 0.558\,m \\
+9600\,baud TX / stop cap ($a$=1) & 12.5\,ms / 0.176\,m/s \\
+L293D $V_{\text{mot}}$ / stall / speed* & 9.4\,V / $2.0\times$ / 0.13--0.73\,m/s \\
+Endurance: Pi / Wheels / Arm* & 1.18 / 1.33 / 7.40\,h (80\%) \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Saved artifacts and future benchmarks}} \\
+\midrule
+Map (\code{test\_first\_map.pgm}) & 82$\times$83; 2.1/22.8/75.0\% \\
+External dataset / HUD ($n$=4$^\dagger$) & 11,718 imgs / 0.2--1.1\,FPS \\
+Hardware targets: trials, mAP, RPM, GT & CI, s, AP, RPM, cm \\
+\bottomrule
+\end{tabularx}
+\par\smallskip\raggedright
+*Estimated from datasheets at 80\%--90\% margin (3.7\,V cell rating). $^\dagger$See Table~\ref{tab:dataset_hud}.
+\end{table}

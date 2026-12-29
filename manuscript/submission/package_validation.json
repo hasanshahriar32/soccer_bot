@@ -1,27 +1,26 @@
 {
-  "date": "2026-10-25",
+  "date": "2026-12-29",
   "timezone": "Asia/Dhaka",
   "archive": "HazBot_IEEE_Overleaf.zip",
-  "file_count": 40,
-  "archive_bytes": 3874990,
-  "archive_sha256": "1d9f08dd26d4b99b2e5a61bf9026aa1b71675c5b60f26c1539680dfa769e4a02",
-  "current_pdf_sha256": "8476910180c5b0bb23c4b0e642f4b27033ad424d53b34a56bfdd3592b9eadae3",
-  "independent_compiler": "Tectonic 0.17.0, freshly extracted source package",
+  "file_count": 33,
+  "archive_bytes": 1348017,
+  "archive_sha256": "5cf2fb7e728c65d86865ef538b6630539e75d87ded67e6b768ac719141e91ad5",
+  "current_pdf_bytes": 565923,
+  "current_pdf_sha256": "facc5e591fdb40a3168790f809189655a7f0a76f789a676024ba61d2689747dd",
+  "independent_compiler": "Tectonic, freshly extracted source package",
   "independent_pdf_pages": 6,
-  "independent_pdf_bytes": 2944029,
+  "independent_pdf_bytes": 565923,
+  "figure_pdf_count": 8,
   "checks": {
     "archive_integrity": true,
     "safe_relative_paths": true,
-    "archive_sources_and_assets_match_workspace": true,
-    "all_nine_figure_assets_and_sources_present": true,
     "author_side_data_and_runtime_excluded": true,
-    "active_text_assets_no_known_private_identifiers": true,
     "independent_source_compilation": true,
     "independent_pdf_text_matches_current": true,
     "independent_pdf_mechanical_checks": true,
     "compatibility_archives_identical": true,
     "compatibility_pdf_identical": true
   },
-  "all_checks_pass": true,
-  "scope": "Six-page IEEE draft: all original figures plus three compact single-column diagrams matching the architecture design. Sources independently compiled; no venue eligibility certification."
+  "scope": "Six-page A4 IEEE camera-ready draft (6 full-width figures, 5 tables, 14 verified refs). Sources independently compiled; no IEEE PDF eXpress or similarity certification.",
+  "all_checks_pass": true
 }

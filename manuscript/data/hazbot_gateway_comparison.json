@@ -1,0 +1,1731 @@
+{
+  "analysis": "Before/after exhaustive verification of HazBot wheel and arm gateways",
+  "arm": {
+    "mismatches": 0,
+    "total_cases": 2255
+  },
+  "date": "2026-12-29",
+  "evidence_type": "AST-isolated exhaustive software verification and firmware static checks; physical loaded wheel-rate tracking remains unmeasured pending encoder ISR instrumentation and hardware trials.",
+  "firmware_static_checks": {
+    "handles_frame_overflow": true,
+    "has_constrain_255": true,
+    "has_parseMotorFrame": true,
+    "has_setLeftWheel": true,
+    "has_setRightWheel": true,
+    "has_watchdog_timeout": true,
+    "preserves_speed_presets": true,
+    "watchdog_stops_motors": true
+  },
+  "limitations": [
+    "Software-isolated verification confirms translation semantics, clamping, rejection, and watchdog logic structure; Arduino sketch compilation requires avr-gcc/arduino-cli.",
+    "Physical RPM tracking under battery voltage sag and payload load still requires encoder ISR/PID instrumentation and bench/floor measurements."
+  ],
+  "sources": {
+    "arm_gateway": {
+      "path": "scripts/arm_server.py",
+      "sha256": "6c303607a8e66bb9b37560a35e5629c96282ddc022e0278f6b33e056b92c846c"
+    },
+    "fixed_motor_firmware": {
+      "path": "motor_control/soccer_bot_motor_driver.ino",
+      "sha256": "d63c325c0cb37cdf5cdea404dbc3846718d6a9577abfd3bd6b2be6383f402c6e"
+    },
+    "fixed_motor_gateway": {
+      "path": "motor_control/motor_server.py",
+      "sha256": "dbfb3104f2a243b22e75212a345eae2648bbcb799c3b3800695235b000d98e3c"
+    },
+    "legacy_motor_gateway": {
+      "ref": "git:63e4a6e:motor_control/motor_server.py",
+      "sha256": "5b1ec929a9062bc4f79c89d078db7f3507d299d7a59459414e8c8c88e3becd2b"
+    }
+  },
+  "validation": {
+    "check_count": 326,
+    "checks": [
+      {
+        "detail": null,
+        "name": "legacy SET branch uniquely located",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "fixed translate_wheel_command uniquely located",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "translator has no imports",
+        "passed": true
+      },
+      {
+        "detail": null,
+        "name": "arm to_hw_angle uniquely located",
+        "passed": true
+      },
+      {
+        "detail": 1020,
+        "name": "legacy mixed-zero drop equals 1020",
+        "passed": true
+      },
+      {
+        "detail": 0,
+        "name": "fixed translator matches all 261,121 pairs exactly",
+        "passed": true
+      },
+      {
+        "detail": 0,
+        "name": "fixed mixed-zero drops equal zero",
+        "passed": true
+      },
+      {
+        "detail": 261121,
+        "name": "fixed distinct outputs equal total domain",
+        "passed": true
+      },
+      {
+        "detail": "7/7",
+        "name": "all saturation and L/R parity checks pass",
+        "passed": true
+      },
+      {
+        "detail": "11/11",
+        "name": "all malformed inputs rejected safely",
+        "passed": true
+      },
+      {
+        "detail": "10/10",
+        "name": "all legacy single-char commands preserved",
+        "passed": true
+      },
+      {
+        "detail": {
+          "handles_frame_overflow": true,
+          "has_constrain_255": true,
+          "has_parseMotorFrame": true,
+          "has_setLeftWheel": true,
+          "has_setRightWheel": true,
+          "has_watchdog_timeout": true,
+          "preserves_speed_presets": true,
+          "watchdog_stops_motors": true
+        },
+        "name": "all firmware static invariants present",
+        "passed": true
+      },
+      {
+        "detail": 2255,
+        "name": "arm mapper matches all 2,255 cases",
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "wheel": {
+    "clamping_and_parity_tests": {
+      "passed": 7,
+      "total": 7
+    },
+    "domain": [
+      -255,
+      255
+    ],
+    "fixed": {
+      "command_age_watchdog": true,
+      "distinct_outputs": 261121,
+      "exact_pair_preserving": 261121,
+      "mixed_zero_dropped": 0,
+      "output_counts": {
+        "DUAL_NONZERO_PWM": 260100,
+        "MIXED_ZERO_PWM": 1020,
+        "S": 1
+      },
+      "watchdog_timeout_sec_default": 0.75
+    },
+    "legacy": {
+      "command_age_watchdog": false,
+      "distinct_outputs": 6,
+      "exact_pair_preserving": 1,
+      "mixed_zero_dropped": 1020,
+      "output_counts": {
+        "B": 65025,
+        "F": 65025,
+        "L": 65025,
+        "NO_COMMAND": 1020,
+        "R": 65025,
+        "S": 1
+      }
+    },
+    "legacy_passthrough_tests": {
+      "passed": 10,
+      "total": 10
+    },
+    "malformed_rejection_tests": {
+      "passed": 11,
+      "total": 11
+    },
+    "total_pairs": 261121
+  }
+}

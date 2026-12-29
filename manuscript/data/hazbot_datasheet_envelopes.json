@@ -1,0 +1,355 @@
+{
+  "analysis": "Datasheet-derived theoretical drive, force, stopping, and 3-rail power envelopes at 80%-90% derating margins",
+  "date": "2026-12-29",
+  "evidence_type": "Datasheet/physics bounds ONLY (NOT measured physical robot trials).",
+  "confirmed_hardware": {
+    "compute_edge": "Raspberry Pi 3B (streaming sensor data to laptop for compute & visualization)",
+    "motor_driver": "TI L293D (600 mA cont., 1.2 A peak/ch; 2.6 V typ / 3.6 V max total drop)",
+    "robot_mass_kg": 2.41,
+    "robot_weight_n": 23.64,
+    "wheel_radius_m": 0.033,
+    "track_width_m": 0.21,
+    "wheel_pack": "3 x 4 V = 12.0 V nominal (mAh unconfirmed -> sensitivity sweep)",
+    "pi_powerbank": "2,000 mAh power bank (author-confirmed)",
+    "arm_powerbank": "10,000 mAh @ 5 V (cell-rated 3.7 V = 37 Wh; 5 V = 50 Wh)"
+  },
+  "l293d_effective_motor_voltage_v": {
+    "nominal_typ": 9.4,
+    "worst_case": 8.4
+  },
+  "derating_margins": [
+    0.8,
+    0.9
+  ],
+  "drive_variants": [
+    {
+      "gear_ratio": "20:1",
+      "rated_12v_rpm": 300,
+      "l293d_9p4v_rpm": 235.0,
+      "speed_80_90_pct_mps": [
+        0.65,
+        0.731
+      ],
+      "spin_80_90_deg_s": [
+        354.5,
+        398.8
+      ],
+      "l293d_cont_force_2w_n": 13.67,
+      "stall_force_2w_n": 27.34,
+      "ideal_accel_80_90_mps2": [
+        4.54,
+        5.1
+      ],
+      "pulse_320ms_cm_80_90": [
+        20.79,
+        23.39
+      ],
+      "pulse_450ms_cm_80_90": [
+        29.24,
+        32.89
+      ],
+      "wdog_750ms_cm_80_90": [
+        48.73,
+        54.82
+      ],
+      "cpr_quadrature": 880.0,
+      "mm_per_enc_count": 0.2356,
+      "l293d_stall_overload_ratio": 2.0
+    },
+    {
+      "gear_ratio": "34:1",
+      "rated_12v_rpm": 175,
+      "l293d_9p4v_rpm": 137.1,
+      "speed_80_90_pct_mps": [
+        0.379,
+        0.426
+      ],
+      "spin_80_90_deg_s": [
+        206.8,
+        232.7
+      ],
+      "l293d_cont_force_2w_n": 14.86,
+      "stall_force_2w_n": 29.72,
+      "ideal_accel_80_90_mps2": [
+        4.93,
+        5.55
+      ],
+      "pulse_320ms_cm_80_90": [
+        12.13,
+        13.64
+      ],
+      "pulse_450ms_cm_80_90": [
+        17.05,
+        19.19
+      ],
+      "wdog_750ms_cm_80_90": [
+        28.42,
+        31.98
+      ],
+      "cpr_quadrature": 1496.0,
+      "mm_per_enc_count": 0.1386,
+      "l293d_stall_overload_ratio": 2.0
+    },
+    {
+      "gear_ratio": "46.8:1",
+      "rated_12v_rpm": 128,
+      "l293d_9p4v_rpm": 100.3,
+      "speed_80_90_pct_mps": [
+        0.277,
+        0.312
+      ],
+      "spin_80_90_deg_s": [
+        151.3,
+        170.2
+      ],
+      "l293d_cont_force_2w_n": 16.34,
+      "stall_force_2w_n": 32.69,
+      "ideal_accel_80_90_mps2": [
+        5.43,
+        6.1
+      ],
+      "pulse_320ms_cm_80_90": [
+        8.87,
+        9.98
+      ],
+      "pulse_450ms_cm_80_90": [
+        12.47,
+        14.03
+      ],
+      "wdog_750ms_cm_80_90": [
+        20.79,
+        23.39
+      ],
+      "cpr_quadrature": 2059.2,
+      "mm_per_enc_count": 0.1007,
+      "l293d_stall_overload_ratio": 2.0
+    },
+    {
+      "gear_ratio": "100:1",
+      "rated_12v_rpm": 60,
+      "l293d_9p4v_rpm": 47.0,
+      "speed_80_90_pct_mps": [
+        0.13,
+        0.146
+      ],
+      "spin_80_90_deg_s": [
+        70.9,
+        79.8
+      ],
+      "l293d_cont_force_2w_n": 33.88,
+      "stall_force_2w_n": 67.76,
+      "ideal_accel_80_90_mps2": [
+        11.25,
+        12.65
+      ],
+      "pulse_320ms_cm_80_90": [
+        4.16,
+        4.68
+      ],
+      "pulse_450ms_cm_80_90": [
+        5.85,
+        6.58
+      ],
+      "wdog_750ms_cm_80_90": [
+        9.75,
+        10.96
+      ],
+      "cpr_quadrature": 4400.0,
+      "mm_per_enc_count": 0.0471,
+      "l293d_stall_overload_ratio": 2.0
+    }
+  ],
+  "stopping_at_a1_mps2": [
+    {
+      "gear_ratio": "20:1",
+      "wdog_stop_cm_at_a1_80_90": [
+        70.7,
+        82.5
+      ],
+      "active_stop_cm_at_a1_90": 27.6
+    },
+    {
+      "gear_ratio": "34:1",
+      "wdog_stop_cm_at_a1_80_90": [
+        36.1,
+        41.6
+      ],
+      "active_stop_cm_at_a1_90": 9.6
+    },
+    {
+      "gear_ratio": "46.8:1",
+      "wdog_stop_cm_at_a1_80_90": [
+        25.0,
+        28.7
+      ],
+      "active_stop_cm_at_a1_90": 5.3
+    },
+    {
+      "gear_ratio": "100:1",
+      "wdog_stop_cm_at_a1_80_90": [
+        10.8,
+        12.2
+      ],
+      "active_stop_cm_at_a1_90": 1.2
+    }
+  ],
+  "power_budgets": {
+    "rail1_wheels_12v": [
+      {
+        "assumed_mah": 1500,
+        "nominal_wh": 18.0,
+        "runtime_hours_80_90": {
+          "idle_0p30A": [
+            4.0,
+            4.5
+          ],
+          "cruise_0p80A": [
+            1.5,
+            1.69
+          ],
+          "l293d_limit_1p20A": [
+            1.0,
+            1.12
+          ]
+        }
+      },
+      {
+        "assumed_mah": 2000,
+        "nominal_wh": 24.0,
+        "runtime_hours_80_90": {
+          "idle_0p30A": [
+            5.33,
+            6.0
+          ],
+          "cruise_0p80A": [
+            2.0,
+            2.25
+          ],
+          "l293d_limit_1p20A": [
+            1.33,
+            1.5
+          ]
+        }
+      },
+      {
+        "assumed_mah": 2200,
+        "nominal_wh": 26.4,
+        "runtime_hours_80_90": {
+          "idle_0p30A": [
+            5.87,
+            6.6
+          ],
+          "cruise_0p80A": [
+            2.2,
+            2.47
+          ],
+          "l293d_limit_1p20A": [
+            1.47,
+            1.65
+          ]
+        }
+      },
+      {
+        "assumed_mah": 2600,
+        "nominal_wh": 31.2,
+        "runtime_hours_80_90": {
+          "idle_0p30A": [
+            6.93,
+            7.8
+          ],
+          "cruise_0p80A": [
+            2.6,
+            2.92
+          ],
+          "l293d_limit_1p20A": [
+            1.73,
+            1.95
+          ]
+        }
+      }
+    ],
+    "rail2_pi_3b_2000mah": [
+      {
+        "load_scenario": "stream_light_3p5W",
+        "power_w": 3.5,
+        "hours_cell_3v7_rated_80_90": [
+          1.69,
+          1.9
+        ],
+        "hours_5v_rated_80_90": [
+          2.29,
+          2.57
+        ]
+      },
+      {
+        "load_scenario": "stream_typical_5p0W",
+        "power_w": 5.0,
+        "hours_cell_3v7_rated_80_90": [
+          1.18,
+          1.33
+        ],
+        "hours_5v_rated_80_90": [
+          1.6,
+          1.8
+        ]
+      },
+      {
+        "load_scenario": "stream_heavy_6p5W",
+        "power_w": 6.5,
+        "hours_cell_3v7_rated_80_90": [
+          0.91,
+          1.02
+        ],
+        "hours_5v_rated_80_90": [
+          1.23,
+          1.38
+        ]
+      }
+    ],
+    "rail3_arm_10000mah": [
+      {
+        "load_scenario": "idle_hold_1p5W",
+        "power_w": 1.5,
+        "hours_cell_3v7_rated_80_90": [
+          19.73,
+          22.2
+        ],
+        "hours_5v_rated_80_90": [
+          26.67,
+          30.0
+        ]
+      },
+      {
+        "load_scenario": "intermittent_4p0W",
+        "power_w": 4.0,
+        "hours_cell_3v7_rated_80_90": [
+          7.4,
+          8.33
+        ],
+        "hours_5v_rated_80_90": [
+          10.0,
+          11.25
+        ]
+      },
+      {
+        "load_scenario": "heavy_sweep_7p5W",
+        "power_w": 7.5,
+        "hours_cell_3v7_rated_80_90": [
+          3.95,
+          4.44
+        ],
+        "hours_5v_rated_80_90": [
+          5.33,
+          6.0
+        ]
+      }
+    ]
+  },
+  "critical_discrepancies_vs_repo": [
+    "Physical driver is L293D (600 mA/ch cont., ~2.6 V drop) vs repo comments/report claiming L298N (2 A/ch). Stall current of JGA25-370 (~1.2 A) is 2.0x L293D continuous limit.",
+    "Confirmed edge computer is Raspberry Pi 3B streaming to laptop compute/visualization, whereas current Fig. 1 and Sec. III-A emphasize onboard TFLite inference with laptop only for visualization.",
+    "Confirmed robot mass is 2.41 kg (not previously recorded in repo).",
+    "User confirmed 2,000 mAh for the Pi power bank; exact JGA25-370 gear ratio/RPM and wheel-pack cell mAh remain unconfirmed (reported as sensitivity ranges)."
+  ],
+  "script_sha256": "ee31c0fc51c4e2c7046217b3b64c3acdc89d5a7b62e0b163c5408fd8f1bae0fa"
+}

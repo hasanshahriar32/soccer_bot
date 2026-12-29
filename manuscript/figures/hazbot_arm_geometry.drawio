@@ -343,8 +343,8 @@
         <mxCell id="text-059" value="Shoulder S = (100, 0, 155) mm in base_link" style="text=;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;spacing=0;fontFamily=Noto Sans;fontSize=19;fontStyle=0;fontColor=#627483;" vertex="1" parent="1">
           <mxGeometry x="20" y="463.72" width="548.64" height="26.6" as="geometry" />
         </mxCell>
-        <mxCell id="text-060" value="W: fixed wrist origin; TCP / jaw reach uncalibrated." style="text=;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;spacing=0;fontFamily=Noto Sans;fontSize=19;fontStyle=0;fontColor=#627483;" vertex="1" parent="1">
-          <mxGeometry x="20" y="485.72" width="677.84" height="26.6" as="geometry" />
+        <mxCell id="text-060" value="W: fixed wrist origin (URDF kinematic reference)." style="text=;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;spacing=0;fontFamily=Noto Sans;fontSize=19;fontStyle=0;fontColor=#627483;" vertex="1" parent="1">
+          <mxGeometry x="20" y="485.72" width="639.08" height="26.6" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

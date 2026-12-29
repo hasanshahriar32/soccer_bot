@@ -6,10 +6,11 @@
 Features:
   1. Auto-detection & auto-reconnect for Arduino UNO (/dev/ttyACM0)
   2. Background serial drain thread: prevents Arduino TX buffer lockup!
-  3. Single-byte direction commands ('F', 'B', 'L', 'R', 'S') matching
-     the verified working Arduino sketch (soccer_bot_motor_driver.ino)
-  4. Compatibility with SET:l,r PWM format and single-letter commands
-  5. Automatic failsafe stop on client disconnect or idle
+  3. Backward-compatible single-byte direction commands ('F', 'B', 'L', 'R', 'S',
+     speed presets '1'-'5') AND independent signed wheel PWM frames ('M:<l>,<r>')
+  4. Exact magnitude-preserving translation of SET:l,r and L:l R:r (including
+     mixed-zero single-wheel stops) clamped to [-255, 255]
+  5. Automatic failsafe stop on client disconnect OR command-age watchdog timeout
 ====================================================================
 """
 
@@ -24,6 +25,9 @@ import sys
 ser = None
 lock = threading.Lock()
 last_cmd_sent = None
+last_motion_time = 0.0
+active_motion = False
+WATCHDOG_TIMEOUT_SEC = float(os.environ.get("MOTOR_WATCHDOG_SEC", "0.75"))
 
 def get_arduino_port():
     # Prefer explicit Arduino by-id symlinks
@@ -42,7 +46,7 @@ def get_arduino_port():
 
 def serial_manager():
     """Manages Arduino connection and automatically reconnects on cable pulls/resets."""
-    global ser
+    global ser, last_cmd_sent, active_motion
     while True:
         with lock:
             s = ser
@@ -62,6 +66,8 @@ def serial_manager():
                     except Exception:
                         pass
                     ser = None
+                    last_cmd_sent = None
+                    active_motion = False
 
         if need_connect:
             port = get_arduino_port()
@@ -73,6 +79,8 @@ def serial_manager():
                     s_new.reset_output_buffer()
                     with lock:
                         ser = s_new
+                        last_cmd_sent = None
+                        active_motion = False
                     print(f"[OK] Arduino connected successfully on {port} @ 9600 Baud!", flush=True)
                 except Exception as e:
                     print(f"[WARN] Failed to connect Arduino on {port}: {e}", flush=True)
@@ -102,23 +110,84 @@ def serial_drain_thread():
 
 threading.Thread(target=serial_drain_thread, daemon=True).start()
 
+def translate_wheel_command(line):
+    """Pure command translator preserving independent signed wheel PWM.
+
+    Accepts:
+      - Single-character legacy motion commands: F, B, L, R, S
+      - Speed presets: '1' .. '5'
+      - Differential PWM pairs: 'SET:<l>,<r>' or 'L:<l> R:<r>'
+
+    Returns:
+      - Single-character command string, 'M:<l>,<r>' (clamped to [-255, 255]),
+        or None if malformed/unsupported. Mixed-zero pairs (e.g., SET:0,150)
+        explicitly emit 'M:0,150' instead of being dropped.
+    """
+    text = line.strip()
+    if not text:
+        return None
+    if text in ('F', 'B', 'L', 'R', 'S', '1', '2', '3', '4', '5'):
+        return text
+    if text.startswith('SET:'):
+        vals = text[4:].split(',')
+        if len(vals) != 2:
+            return None
+        try:
+            left = max(-255, min(255, int(vals[0].strip())))
+            right = max(-255, min(255, int(vals[1].strip())))
+        except ValueError:
+            return None
+        return 'S' if (left == 0 and right == 0) else f'M:{left},{right}'
+    if text.startswith('L:') or text.startswith('l:'):
+        parts = text.split()
+        if len(parts) != 2 or ':' not in parts[0] or ':' not in parts[1]:
+            return None
+        if parts[1][0] not in ('R', 'r'):
+            return None
+        try:
+            left = max(-255, min(255, int(parts[0].split(':', 1)[1].strip())))
+            right = max(-255, min(255, int(parts[1].split(':', 1)[1].strip())))
+        except ValueError:
+            return None
+        return 'S' if (left == 0 and right == 0) else f'M:{left},{right}'
+    return None
+
+
+def is_stop_command(cmd):
+    return cmd in ('S', 'M:0,0')
+
+
 def send_to_arduino(char_cmd):
-    """Sends a clean single-character command ('F', 'B', 'L', 'R', 'S', '1'-'5') to Arduino."""
-    global last_cmd_sent, ser
-    if char_cmd not in ['F', 'B', 'L', 'R', 'S', '1', '2', '3', '4', '5']:
+    """Sends a validated command ('F','B','L','R','S','1'-'5', or 'M:<l>,<r>') to Arduino."""
+    global last_cmd_sent, last_motion_time, active_motion, ser
+    if char_cmd is None:
+        return
+    is_preset = char_cmd in ('1', '2', '3', '4', '5')
+    is_legacy = char_cmd in ('F', 'B', 'L', 'R', 'S')
+    is_pwm = char_cmd.startswith('M:')
+    if not (is_preset or is_legacy or is_pwm):
         return
 
-    # Deduplicate repeated identical motion commands, but always allow 'S'
-    if char_cmd == last_cmd_sent and char_cmd != 'S':
+    stop_cmd = is_stop_command(char_cmd)
+    if not stop_cmd and not is_preset:
+        last_motion_time = time.time()
+        active_motion = True
+
+    # Deduplicate repeated identical motion commands, but ALWAYS allow stop commands
+    # so watchdog/emergency stops are never suppressed.
+    if char_cmd == last_cmd_sent and not stop_cmd:
         return
 
     with lock:
         s = ser
         if s and s.is_open:
             try:
-                s.write(char_cmd.encode('utf-8'))
+                wire = f"{char_cmd}\n" if is_pwm else char_cmd
+                s.write(wire.encode('utf-8'))
                 s.flush()
                 last_cmd_sent = char_cmd
+                if stop_cmd:
+                    active_motion = False
                 print(f"[MOTOR] Sent '{char_cmd}' to Arduino", flush=True)
             except Exception as e:
                 print(f"[SERIAL ERR] Failed to write '{char_cmd}': {e}", flush=True)
@@ -127,59 +196,45 @@ def send_to_arduino(char_cmd):
                 except Exception:
                     pass
                 ser = None
+                last_cmd_sent = None
+                active_motion = False
         else:
             print(f"[WARN] Cannot send '{char_cmd}': Arduino not connected!", flush=True)
+
+
+def watchdog_thread():
+    """Stops wheels if an active motion command is not refreshed within WATCHDOG_TIMEOUT_SEC."""
+    while True:
+        time.sleep(0.05)
+        if active_motion and (time.time() - last_motion_time) > WATCHDOG_TIMEOUT_SEC:
+            print(f"[WATCHDOG] No motion refresh for {WATCHDOG_TIMEOUT_SEC:.2f}s -> sending 'S'", flush=True)
+            send_to_arduino('S')
+
+
+threading.Thread(target=watchdog_thread, daemon=True).start()
+
 
 def handle_client(conn, addr):
     conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
     print(f"[CLIENT CONNECTED] {addr}", flush=True)
     try:
+        buf = ""
         while True:
             data = conn.recv(128)
             if not data:
                 break
-            text = data.decode('utf-8', errors='ignore').strip()
-            for line in text.split('\n'):
-                line = line.strip()
-                if not line:
-                    continue
-
-                if line in ['F', 'B', 'L', 'R', 'S', '1', '2', '3', '4', '5']:
-                    send_to_arduino(line)
-                elif line.startswith('SET:'):
-                    try:
-                        vals = line[4:].split(',')
-                        l = int(vals[0])
-                        r = int(vals[1])
-                        if l == 0 and r == 0:
-                            send_to_arduino('S')
-                        elif l > 0 and r > 0:
-                            send_to_arduino('F')
-                        elif l < 0 and r < 0:
-                            send_to_arduino('B')
-                        elif l < 0 and r > 0:
-                            send_to_arduino('L')
-                        elif l > 0 and r < 0:
-                            send_to_arduino('R')
-                    except Exception as err:
-                        print(f"[PARSE ERR] {err}", flush=True)
-                elif line.startswith('L:') or line.startswith('l:'):
-                    try:
-                        parts = line.split()
-                        l = int(parts[0].split(':')[1])
-                        r = int(parts[1].split(':')[1])
-                        if l == 0 and r == 0:
-                            send_to_arduino('S')
-                        elif l > 0 and r > 0:
-                            send_to_arduino('F')
-                        elif l < 0 and r < 0:
-                            send_to_arduino('B')
-                        elif l < 0 and r > 0:
-                            send_to_arduino('L')
-                        elif l > 0 and r < 0:
-                            send_to_arduino('R')
-                    except Exception as err:
-                        print(f"[PARSE ERR] {err}", flush=True)
+            buf += data.decode('utf-8', errors='ignore')
+            while '\n' in buf:
+                line, buf = buf.split('\n', 1)
+                cmd = translate_wheel_command(line)
+                if cmd is not None:
+                    send_to_arduino(cmd)
+                elif line.strip():
+                    print(f"[PARSE ERR] Rejected command: {line.strip()!r}", flush=True)
+            # Support single-byte legacy clients that omit trailing newline
+            if buf and buf.strip() in ('F', 'B', 'L', 'R', 'S', '1', '2', '3', '4', '5'):
+                send_to_arduino(buf.strip())
+                buf = ""
     except Exception as e:
         print(f"[CLIENT ERR] {e}", flush=True)
     finally:

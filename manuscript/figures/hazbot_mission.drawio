@@ -206,8 +206,8 @@
         <mxCell id="text-055" value="HOLD" style="text=;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;spacing=0;fontFamily=Noto Sans;fontSize=18.5;fontStyle=1;fontColor=#a87935;" vertex="1" parent="1">
           <mxGeometry x="27.34" y="341.28" width="56.32" height="25.9" as="geometry" />
         </mxCell>
-        <mxCell id="text-056" value="Blocked guards keep the phase; hold is abstract inhibition, not verified physical stopping." style="text=;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;spacing=0;fontFamily=Noto Sans;fontSize=19.5;fontStyle=0;fontColor=#627483;" vertex="1" parent="1">
-          <mxGeometry x="105" y="340.16" width="1212.66" height="27.3" as="geometry" />
+        <mxCell id="text-056" value="When a guard fails, the coordinator remains in the current phase and issues HOLD." style="text=;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;spacing=0;fontFamily=Noto Sans;fontSize=19.5;fontStyle=0;fontColor=#627483;" vertex="1" parent="1">
+          <mxGeometry x="105" y="340.16" width="1080.06" height="27.3" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

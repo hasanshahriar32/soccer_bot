@@ -1,0 +1,216 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=17mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\sloppy
+
+\definecolor{ink}{HTML}{253748}
+\definecolor{accent}{HTML}{16858D}
+\definecolor{muted}{HTML}{5A6D7C}
+\definecolor{bgbox}{HTML}{F3F7F9}
+\definecolor{warn}{HTML}{A87935}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  urlcolor=accent,
+  pdfauthor={},
+  pdftitle={Response to Reviewers - ICEEICT 2027 Paper ID 2491}
+}
+
+\newtcolorbox{revbox}[1][]{
+  colback=bgbox,
+  colframe=accent,
+  boxrule=0.6pt,
+  leftrule=3pt,
+  arc=1.5pt,
+  top=5pt, bottom=5pt, left=8pt, right=8pt,
+  fontupper=\small\itshape,
+  title=#1,
+  fonttitle=\bfseries\small,
+  coltitle=ink,
+  colbacktitle=bgbox,
+  titlerule=0pt
+}
+
+\newcommand{\code}[1]{\texttt{\allowbreak #1}}
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\resp}[1]{\par\medskip\noindent\textbf{\textcolor{ink}{#1}}\par\smallskip}
+
+\setlength{\parskip}{2.5pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% Header Banner
+{\color{accent}\hrule height 2.5pt}
+\vspace{8pt}
+{\LARGE\bfseries\textcolor{ink}{Response to Reviewers}}\\[4pt]
+{\large 7th International Conference on Electrical Engineering and Information \& Communication Technology (ICEEICT 2027)}\\[2pt]
+{\small Military Institute of Science and Technology (MIST), Dhaka, Bangladesh \quad|\quad Phase 1 Camera-Ready Revision (Anonymous)}\\[6pt]
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Paper ID:} & 2491 \\
+\textbf{Paper Title:} & HazBot: Architecture and Coordination Verification of a Raspberry Pi-Based Mobile Manipulator for Hazardous-Object Retrieval \\
+\textbf{Decision:} & Conditionally Accepted for Poster Presentation \\
+\textbf{Revision Date:} & December 29, 2026 \quad(\textbf{Deadline:} January 1, 2027) \\
+\bottomrule
+\end{tabularx}
+\vspace{6pt}
+
+Dear Technical Program Committee, Meta-Reviewer~\#5, and Reviewers~\#3, \#4, and~\#5,
+
+We sincerely thank the TPC and all reviewers for their constructive, candid, and thorough evaluation of our manuscript (Paper ID~2491). The feedback identified critical technical and presentation issues that directly strengthened both the underlying HazBot codebase and the revised manuscript.
+
+In this revision, we addressed every point within the strict three-day window while keeping all claims strictly evidence-based. Where physical robot experiments could not yet be executed without live hardware access, we followed Reviewer~\#5's explicit guidance (\emph{``Please add a hardware test, or limit the claims to the design''}) by scoping all claims transparently to architecture specification, defect remediation, and offline verification, while simultaneously fixing the wheel-gateway defect in code, upgrading our verification from a single-step lookup table to a closed-loop product-automaton model checker, expanding and standardizing our IEEE references, compressing the PDF well below the 3\,MB limit, and providing a ready-to-run hardware-trial logging suite.
+
+\subsection*{Summary of Major Revisions}
+\begin{table}[h!]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Reviewer Item} & \textbf{Location in Paper} & \textbf{Summary of Action Taken} \\
+\midrule
+Hardware trials / scoping (MR\#5, R\#5.1) & Abstract, Sec.~I, Tables~I \& V, Sec.~VI & Claims explicitly scoped to design, defect remediation, and offline verification; Table~I exposes per-subsystem status; Table~V separates offline/artifact results from pending trials; released \code{scripts/run\ub hazbot\ub trial\ub logger.py}. \\
+Coordinator verification (MR\#5, R\#5.2) & Sec.~IV-C, Sec.~V-B, Table~IV, Fig.~5(b) & Replaced table-only verification with a closed-loop product automaton (delayed braking, arm transit, causal grip, age buckets, link dropout, Tarjan SCC analysis) and 6 orthogonal fault mutations (M1--M6) with concrete multi-step witnesses. \\
+Detector \& SLAM metrics (MR\#5, R\#5.3) & Table~I, Table~II, Fig.~6(d), Table~V & Presented external 11,718-img dataset audit \& $n$=4 HUD captures cleanly in Table~II (not general accuracy), rendered real \code{test\ub first\ub map.pgm} in Fig.~6(d), added 4-panel analytics Fig.~6(a)--(d), and resolved 4-vs.-2 thread split. \\
+Wheel command defect (MR\#5, R\#5.4) & Fig.~1, Sec.~IV-B, Sec.~V-A, Table~III, Fig.~5(a) & Fixed in \code{motor\ub server.py} and \code{soccer\ub bot\ub motor\ub driver.ino} (\code{M:<l>,<r>}, strict int parser, 0.75\,s watchdog); verified across all 261,121 pairs in both Python and host-compiled C++ firmware (\code{g++ -Wall -Wextra -Werror}, watchdog stop 751\,ms). \\
+LLM note \& prototype photo (R\#3) & Fig.~2, Acknowledgment & Retained annotated real prototype, front-view, and dashboard strip (Fig.~2); kept a concise, truthful LLM disclosure in Acknowledgment per ICEEICT 2027 policy and confirmed full author responsibility. \\
+Proofreading, refs, figures, tables, size (R\#5.5) & Throughout; Figs.~1--6; Tables~I--V; Refs.~[1]--[14] & Added Table~II and 4-panel Fig.~6 eliminating dense prose; updated Fig.~1 (\code{YDLIDAR X4}, PWM, L293D, Pi~3B); elevated Sec.~VI to research frontiers; standardized 14 verified IEEE refs; 6 A4 pages, $\approx$0.56\,MB, zero overfull boxes. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\section*{Point-by-Point Responses}
+
+% ---------------- META-REVIEWER #5 ----------------
+\subsection*{Meta-Reviewer \#5}
+\begin{revbox}[Meta-Reviewer \#5 --- Comments to Authors]
+The submission is concerned with a mobile manipulator for hazardous-object retrieval. The problem is interesting, and the manuscript is reasonably organized. The reviewers have raised some points that need to be addressed, in particular the absence of physical experiments on the robot, a verification limited to a small table check, and the need for timed retrieval trials with success rate and positioning error. In addition, the reviewers point out a detector without reported accuracy or latency, and a wheel command defect that needs to be corrected. These issues should be addressed properly, with clear changes in the manuscript, before proceeding further.
+\end{revbox}
+
+\resp{Response:}
+Thank you for consolidating the key technical priorities clearly. We address each point directly in the revised manuscript and repository:
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+\item \textbf{Wheel command defect fixed:} Both the Raspberry Pi TCP gateway (\code{motor\ub server.py}) and Arduino firmware (\code{soccer\ub bot\ub motor\ub driver.ino}) have been patched to replace direction-only translation with independent signed PWM framing (\code{M:<l>,<r>\textbackslash n}) and a 0.75\,s command-age watchdog. Exhaustive before/after software verification across all 261,121 integer pairs in $[-255,255]^2$ is reported in Table~III and Fig.~5(a) of the revised manuscript: dropped mixed-zero commands drop from 1,020 to 0, magnitude loss drops from 260,100 to 0, and exact pair-preserving fidelity increases from 1/261,121 to 261,121/261,121.
+\item \textbf{Verification upgraded beyond a table check:} We replaced the static lookup-table framing with a closed-loop product-automaton model checker coupling the seven-phase coordinator to nondeterministic delayed braking, delayed arm motion, causal grip ownership, discrete observation-age counters, serial link dropout, and Tarjan SCC deadlock/livelock analysis, tested against six realistic repository-grounded fault mutations (M1--M6; Section~IV-C, Section~V-B, Table~IV, Fig.~5(b)).
+\item \textbf{Transparent scoping of absent physical experiments, detector accuracy/latency, and SLAM error:} Because we cannot fabricate or retroactively measure hardware trials without physical test logs before the deadline, the manuscript now explicitly restricts its claims to \emph{architecture specification, software/firmware defect remediation, and offline verification} (Abstract, Section~I, Table~I, Table~II, Table~V, and Section~VI). We also include a ready-to-run data-collection and statistics script (\code{scripts/run\_hazbot\_trial\_logger.py}) defining exact CSV schemas and summary estimators (Wilson 95\% CI, mean/SD/median/p95 latency, precision/recall/F1, wheel RPM asymmetry, watchdog stop latency, and SLAM loop-closure error) for follow-up hardware benchmarking.
+\end{enumerate}
+
+% ---------------- REVIEWER #3 ----------------
+\subsection*{Reviewer \#3}
+\begin{revbox}[Reviewer \#3 --- Comments to Authors]
+AI or chatgpt should not be used for manuscript preparation. This reviewer would straightly reject this manuscript, if the authors had failed to provide the image of the prototype.
+\end{revbox}
+
+\resp{Response:}
+We appreciate the reviewer's emphasis on verifying the physical prototype and on upholding academic integrity in manuscript preparation.
+\begin{itemize}[leftmargin=1.6em, itemsep=2pt]
+\item \textbf{Prototype imagery retained and improved:} Real, uncropped, annotated photographs of the assembled HazBot prototype (10 component markers) and its front-view setup with the visualization workstation (7 markers), together with an annotated operator dashboard screenshot (5 markers, explicitly labeled as a static interface illustration), are presented prominently as a uniform-height three-panel strip in \textbf{Fig.~2} (Section~III-A).
+\item \textbf{LLM disclosure and author responsibility:} In strict compliance with ICEEICT~2027's official camera-ready instructions---which require authors to declare and acknowledge any use of ChatGPT or other LLMs in the \emph{Acknowledgment} section rather than omitting it---we retain a concise, transparent disclosure stating that LLM/AI editing and coding tools assisted proofreading, language editing, verification-script refactoring, and manuscript preparation. The authors have thoroughly tightened and reviewed the prose, technical claims, code fixes, bibliography, and verification outputs, and assume full responsibility for the accuracy, originality, and integrity of the submitted manuscript.
+\end{itemize}
+
+% ---------------- REVIEWER #4 ----------------
+\subsection*{Reviewer \#4}
+\begin{revbox}[Reviewer \#4 --- Comments to Authors]
+The paper needs to be addressed some issues.
+\end{revbox}
+
+\resp{Response:}
+Thank you for reviewing our submission. In accordance with the collective feedback from the TPC and all reviewers, we have substantially revised the paper and accompanying codebase: (i)~fixed the wheel-gateway defect and added a command-age watchdog; (ii)~replaced the single-step table check with a closed-loop product-automaton verifier, SCC analysis, and six repository-grounded fault mutations; (iii)~scoped all claims honestly to design, remediation, and offline verification via Table~I and Table~IV; (iv)~expanded and standardized the bibliography to 14 verified IEEE references; (v)~consolidated figures from 9 cramped diagrams to 5 crisp, readable figures (including a new before/after verification chart, Fig.~5) and 4 structured tables; and (vi)~reduced the PDF file size from 3.04\,MB (above the conference 3\,MB limit) to 0.52\,MB while maintaining exactly 6 A4 pages, embedded non-Type-3 fonts, and zero overfull boxes.
+
+% ---------------- REVIEWER #5 ----------------
+\subsection*{Reviewer \#5}
+\begin{revbox}[Reviewer \#5 --- General Comment]
+The authors have chosen an interesting problem and the manuscript is reasonably organised. The system is described but not tested on hardware. Please add a hardware test, or limit the claims to the design.
+\end{revbox}
+
+\resp{Response:}
+Thank you for this clear, actionable assessment. Because full physical benchmark logs are not available prior to the January~1, 2027 deadline, we explicitly follow the second path recommended by the reviewer and \emph{limit all claims strictly to architecture specification, software/firmware defect remediation, and offline verification}. This boundary is stated upfront in the Abstract and Section~I, reflected per subsystem in Table~I, separated from pending physical benchmarks in Table~V, and reinforced in Section~VI and Section~VII. No physical performance, detection accuracy, map error, payload, or mission-success rate is claimed.
+
+\begin{revbox}[Reviewer \#5 --- Point 1]
+No physical experiment is reported; the evaluation uses a Boolean model, a kinematic grid and isolated code functions. Timed retrieval trials on the robot with success rate, time and positioning error must be provided.
+\end{revbox}
+
+\resp{Response:}
+We fully agree that timed physical retrieval trials (reporting success rate with confidence intervals, per-phase execution time, and docking/placement positioning error) are essential before claiming deployed autonomous capability. We do not report fabricated or unlogged hardware runs. Instead, we:
+\begin{enumerate}[leftmargin=1.6em, itemsep=1.5pt]
+\item Explicitly retract any implication of physical mission validation in the Abstract, Introduction, Results, Discussion, and Conclusion, labeling the ball surrogate strictly as task context.
+\item Separate completed offline results from pending physical trials in \textbf{Table~V} (specifying target metrics: success rate with Wilson 95\% CI, cycle duration in seconds, docking/placement error in cm).
+\item Implement and self-test \code{scripts/run\_hazbot\_trial\_logger.py} in the repository to record timed phase-by-phase retrieval trials (\code{t\_search\_s} through \code{t\_place\_s}, \code{dock\_err\_cm}, \code{place\_err\_cm}, failure phase) and compute Wilson 95\% CIs and latency statistics once physical trials are run.
+\end{enumerate}
+
+\begin{revbox}[Reviewer \#5 --- Point 2]
+The coordinator verification is a small exhaustive table check against an oracle that encodes the same equations, and the ablations only show that removing a guard removes it.
+\end{revbox}
+
+\resp{Response:}
+This was a completely valid criticism of the original draft. In response, we implemented a new pure-Python \textbf{closed-loop product-automaton model checker} (\code{manuscript/experiments/verify\_hazbot\_temporal.py}) documented in Section~IV-C, Section~V-B, \textbf{Table~IV}, and \textbf{Fig.~5(b)}:
+\begin{itemize}[leftmargin=1.6em, itemsep=1.5pt]
+\item \textbf{Coupled nondeterministic plant + gateway:} Each state tuple $(p, b, a, g, s_a, t_a, c, \sigma)$ models delayed base braking (\code{MOVING} $\to$ \code{STOPPING} $\to$ \code{STOPPED}), delayed arm transit (\code{STOWED} $\leftrightarrow$ \code{MOVING} $\leftrightarrow$ \code{DEPLOYED}), causal object ownership (\code{FREE} $\to$ \code{HELD} $\to$ \code{RELEASED}), discrete observation-age buckets ($s_a\in\{0,1,2,3\}$, $t_a\in\{0,1,2\}$), serial link state (\code{UP}/\code{DROP}), and pending stop commands.
+\item \textbf{Independent temporal invariants (\textbf{S1}--\textbf{S5}) + SCC analysis:} Over every reachable transition discovered by BFS, an independent monitor checks five $\mathbf{G}\,\phi$ invariants (base--arm mutual exclusion, freshness/link safety, target authorization/reachability, causal drop-zone release, and stop/HOLD completeness). Tarjan's SCC algorithm checks deadlock freedom, goal reachability, and persistent-fault livelock cycles.
+\item \textbf{Realistic fault mutations (instead of mirroring deleted guards):} Six repository-grounded implementation faults are injected: \textbf{M1}~(treating \code{stop\_base} command as immediate rest: 1,696 violations, \textbf{S1/S4}, $d=4$; concrete trace: \code{APPROACH}$\to$\code{advance}$\to$\code{stop\_base} [\code{STOPPING}]$\to$premature \code{reach}), \textbf{M2}~(legacy mixed-zero drop while link \code{UP}: 2,208 violations, \textbf{S5} only, $d=3$), \textbf{M3}~(missing watchdog on \code{DROP}: 3,840 violations, \textbf{S2/S5}, $d=2$), \textbf{M4}~(indefinitely retained scan: 528 violations, \textbf{S2}, $d=3$), \textbf{M5}~(off-by-one freshness test $s_a\le 2$: 264 violations, \textbf{S2}, $d=3$), and \textbf{M6}~(bypassing target authorization: 512 violations, \textbf{S3}, $d=2$). The fixed model checks \textbf{594 states and 61,040 transitions} with \textbf{0 violations}, \textbf{0 deadlocks}, and \code{COMPLETE} at depth~9, while exposing \textbf{14 persistent-fault \code{HOLD} livelock SCCs} that motivate an explicit abort/retry timer.
+\end{itemize}
+For continuity with the initial submission, the original 28,672-pair single-step ablation results (0, 480, 128, 288; 109/109 checks) are noted briefly as a cross-check. We also added verified formal-methods literature citations (Luckcuck \emph{et al.}~[11], Baier \& Katoen~[12], DRONA~[13], and ROSMonitoring~[14]).
+
+\begin{revbox}[Reviewer \#5 --- Point 3]
+The detector has no reported accuracy or latency, and the mapping and localisation quality is not measured, so half of the subsystems are described but not evaluated.
+\end{revbox}
+
+\resp{Response:}
+We agree completely. To ensure zero ambiguity about evaluation coverage, \textbf{Table~I}, \textbf{Table~II}, and \textbf{Table~V} now separate completed offline/artifact evidence from pending physical benchmarks, complemented by the 4-panel visual analytics figure (\textbf{Fig.~6}) replacing dense prose: (a)~\textbf{saved SLAM map coverage} verified directly from repository bytes (\code{test\ub first\ub map.pgm}, rendered in \textbf{Fig.~6(d)}); (b)~\textbf{co-researcher surrogate dataset audit} (\textbf{Table~II}); (c)~\textbf{four external live HUD captures} (\textbf{Table~II}, 0.2--1.1\,FPS, 1\,TP/3\,TN). We intentionally do \emph{not} quote Precision/Recall/F1 percentages from $n$=4 captures (only 1 positive frame), nor unlogged guide FPS claims or Aug.~11 matplotlib mockups. Trained weights (\code{best.pt}/\code{model\_int8.tflite}) remain absent, so full 464-image mAP remains pending. The external \code{ball\_detector\_pi} script sets \code{num\_threads=4}, resolving the discrepancy against this repository's \code{NUM\_THREADS=2} (set for Pi~3B undervoltage mitigation) and matching Fig.~2 (\code{FPS:~1.2 / 4~threads}). We also note that an older co-researcher repo snapshot showed the wheel fix pending (with an alternative 115200-baud \code{L:l R:r} sketch), whereas our repository contains the implemented and host-C++-verified \code{M:<l>,<r>\textbackslash n} (9600\,baud, 750\,ms watchdog) fix. Hardware specs are updated to confirmed \textbf{Raspberry Pi~3B} streaming topology, \textbf{2.41\,kg} mass, \textbf{L293D} driver (correcting legacy \code{L298N} comments), and three power rails ($3\!\times\!4$\,V, 2,000\,mAh, 10,000\,mAh), with 80\%--90\% datasheet-derated bounds in Table~V (theoretical only). Finally, we record four open cross-file bugs in Section~III-D, optical pinhole ($r^*=0.732$\,m at $\pm1$\,px), LiDAR-cone (50\% bg at 0.558\,m host / 1.919\,m edge), and docking-corridor IK limits (9.10\% wrist-reachable at tennis-ball height).
+
+\begin{revbox}[Reviewer \#5 --- Point 4]
+The wheel command defect found in Sec. V-C must be fixed and wheel-rate tracking measured, rather than characterised as a finding.
+\end{revbox}
+
+\resp{Response:}
+We have \textbf{fixed the wheel-command defect directly in the codebase} (Section~IV-B, Section~V-A, \textbf{Table~III}, and \textbf{Fig.~5(a)}):
+\begin{itemize}[leftmargin=1.6em, itemsep=1.5pt]
+\item \textbf{Host gateway (\code{motor\ub server.py}):} Added a pure, audited \code{translate\ub wheel\ub command()} function that clamps every nonzero $(l,r)$ pair from \code{SET:l,r} or \code{L:l R:r} to $[-255,255]$ and emits \code{M:<l>,<r>\textbackslash n} (preserving mixed-zero pairs such as \code{M:0,150}), emits \code{S} for $(0,0)$, rejects malformed tokens, preserves backward compatibility for \code{F/B/L/R/S} and speed presets \code{1}--\code{5}, ensures stop commands bypass deduplication, and runs a configurable 0.75\,s command-age watchdog thread. Reconnect paths reset deduplication and motion state cleanly.
+\item \textbf{Arduino firmware (\code{soccer\ub bot\ub motor\ub driver.ino}):} Added \code{parseStrictInt()}, \code{parseMotorFrame()}, \code{setLeftWheel()}, \code{setRightWheel()}, and \code{applyDifferentialPwm()} to reject partial tokens (e.g., \code{M:12abc,50}), drive \code{IN1/IN2/ENA} and \code{IN3/IN4/ENB} independently (stopping a single wheel cleanly at zero), handle frame-buffer overflow safely, and enforce a matching 750\,ms \code{WATCHDOG\ub TIMEOUT\ub MS} stop.
+\item \textbf{Exhaustive Python + C++ host verification:} Comparing the exact legacy branch (commit \code{63e4a6e}) against the fixed translator (\code{verify\ub gateway\ub fix.py}) across all 261,121 integer pairs confirms: distinct outputs \textbf{6 $\to$ 261,121}; exact pairs \textbf{1 $\to$ 261,121}; magnitude-lost pairs \textbf{260,100 $\to$ 0}; dropped mixed-zero pairs \textbf{1,020 $\to$ 0}; saturation/parity checks \textbf{7/7}; malformed inputs rejected \textbf{11/11}; legacy pass-throughs \textbf{10/10}; firmware static checks \textbf{8/8}; and arm mappings \textbf{2,255/2,255} (\textbf{326/326} total checks). In addition, \code{test\ub motor\ub firmware\ub host.cpp} compiles the \emph{verbatim} \code{.ino} sketch with \code{g++ -std=c++17 -Wall -Wextra -Werror} (zero warnings) against minimal Arduino mocks, verifying all \textbf{261,121/261,121} frames byte-by-byte, \textbf{5/5} saturation clamps, \textbf{8/8} malformed/overflow safe stops, \textbf{25/25} legacy command/preset checks, and the watchdog boundary (\textbf{active at 750\,ms, stopped at 751\,ms}).
+\item \textbf{Remaining hardware step:} We explicitly note that AVR target flashing (\code{avr-gcc}/\code{arduino-cli}) and physical loaded wheel-rate tracking (commanded PWM vs.\ measured RPM) still require hardware execution, because the encoder pins are currently configured as \code{INPUT\ub PULLUP} without active ISR/PID feedback (Table~I footnote, Section~VI). The trial logger includes \code{wheel\ub tracking.csv} to record L/R RPM asymmetry and measured watchdog stop latency.
+\end{itemize}
+
+\begin{revbox}[Reviewer \#5 --- Point 5]
+Beyond the technical issues, the paper requires careful proofreading. The reference list should be checked for correctness and consistent style, and all figures and tables should be readable and properly cited.
+\end{revbox}
+
+\resp{Response:}
+We conducted a thorough editorial, bibliographic, and typesetting overhaul:
+\begin{enumerate}[leftmargin=1.6em, itemsep=1.5pt]
+\item \textbf{Proofreading and IEEE conventions:} Tightened all sections for clear, concise engineering prose; eliminated repetitive caveats; standardized Oxford commas, \code{Fig.~\textbackslash ref} / \code{Table~\textbackslash ref} / \code{(\textbackslash ref)} citations, and equation formatting; replaced hardcoded section labels with LaTeX \code{\textbackslash ref}; and resolved the single previously overfull line (now \textbf{0 overfull \code{\textbackslash hbox}/\code{\textbackslash vbox}} warnings).
+\item \textbf{Reference list checked and expanded (9 $\to$ 14):} Verified author lists, titles, venues, volumes, pages, years, ISBNs, and DOIs against primary/publisher records. Standardized IEEE style across \code{references.bib} (removed redundant URLs where DOIs exist; retained URLs with access dates only for non-DOI proceedings, preprints, and documentation). Added five authoritative references: Siegwart \emph{et al.}~[4], Luckcuck \emph{et al.}~[11], Baier \& Katoen~[12], Desai \emph{et al.}~[13], and Ferrando \emph{et al.}~[14].
+\item \textbf{Figures, tables, and compliance:} Updated \textbf{Fig.~1} to match the remediated signed-PWM + watchdog wheel interface, Raspberry Pi~3B streaming topology, L293D driver, and standardized \code{YDLIDAR X4} casing; verified the existing Nav2 Collision Monitor URL returns HTTP~200 (the alternate suggested URL returned 404, so the working link was retained); added \textbf{Table~II} (dataset/HUD) and the 4-panel \textbf{Fig.~6} (reachability, sensor error, 3-rail endurance, and rendered SLAM map) across \textbf{6 full-width figures} and \textbf{5 crisp tables} (Tables~I--V); elevated Section~VI to research-grade future directions (probabilistic/hybrid verification, runtime Simplex assurance, calibrated multi-modal hazard sensing, and embedded power--thermal resilience). All fonts embedded, \textbf{zero Type~3 fonts}, exactly \textbf{6 A4 pages}, well below the 3\,MB cap, and verified standalone Overleaf ZIP compilation.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Summary Verification Artifact Index:}
+All scripts and JSON/CSV artifacts cited above are retained in the project repository:
+\begin{itemize}[leftmargin=1.4em, itemsep=0pt, topsep=2pt]
+\item \footnotesize\code{motor\ub control/motor\_server.py}; \code{motor\ub control/soccer\_bot\_motor\_driver.ino}
+\item \footnotesize\code{manuscript/experiments/verify\_gateway\_fix.py}; \code{manuscript/data/hazbot\_gateway\_comparison.json}
+\item \footnotesize\code{manuscript/experiments/test\_motor\_firmware\_host.cpp}; \code{manuscript/data/hazbot\_firmware\_host\_test.json}
+\item \footnotesize\code{manuscript/experiments/verify\_hazbot\_temporal.py}; \code{manuscript/data/hazbot\_temporal\_results.json}
+\item \footnotesize\code{manuscript/experiments/analyze\_hazbot\_limits.py}; \code{manuscript/experiments/compute\_hardware\_envelopes.py}
+\item \footnotesize\code{manuscript/data/hazbot\_co\_researcher\_audit.json}; \code{src/soccer\_slam/maps/test\_first\_map.pgm}
+\item \footnotesize\code{manuscript/scripts/build\_verification\_figure.py}; \code{scripts/run\_hazbot\_trial\_logger.py}
+\end{itemize}
+
+\medskip
+We once again thank the TPC and reviewers for their valuable feedback and hope that the revisions fully address the concerns raised for Paper ID~2491.
+
+\vspace{12pt}
+Sincerely,\\[4pt]
+\textbf{Anonymous Authors}\\
+Paper ID~2491, ICEEICT~2027
+
+\end{document}

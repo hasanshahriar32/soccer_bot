@@ -1,6 +1,10 @@
-\section{Discussion and Application Development}
-The reference mission requires explicit subsystem evidence: vision proposes a candidate, task authority permits handling, navigation establishes a pickup region, the base confirms rest and manipulation confirms grip and release. The mission model exposes these obligations where hardware feedback remains to be developed. Its nominal trace demonstrates logical progress under stated assumptions, while source analysis identifies what the actuator gateway can express.
+\section{Discussion and Future Research Directions}
+Explicit interface contracts and watchdog enforcement eliminate 1,020 dropped commands and catch M1--M6 in 2--4 steps; \code{scripts/run\_hazbot\_trial\_logger.py} supports hardware benchmarking (trials, mAP, RPM, SLAM closure). Four frontiers address Sections~III--V bottlenecks:
 
-The next application step is to instantiate these observations with measured quantities. This requires a task-specific visual dataset and held-out recognition results; calibrated camera--LiDAR--arm frames and contact geometry; feedback for base rest, grip and release; and timed physical runs covering navigation, pickup, transport, and deposit. Freshness is a Boolean input here; deployable age limits require measured acquisition and transport behavior. Force, payload, containment and environmental compatibility must be evaluated for the designated object class. A general RGB category detector cannot establish an unknown material's hazardous properties.
+\textbf{Probabilistic and hybrid verification.} DTMC/CTMC model checking and hybrid automata---capturing Wi-Fi loss, tire slip, and voltage sag---can estimate physical failure probabilities~\cite{luckcuck2019formal,baier2008principles}.
 
-The results establish source and model properties; application trials are necessary for physical obstacle avoidance and hazardous-environment suitability. Nonhazardous surrogates support the initial benchmark, followed by object-specific and environment-specific evaluation as illustrated by prior systems~\cite{bird2022vega,kemp2022stretch}.
+\textbf{Closed-loop runtime assurance.} The 14 \code{HOLD} livelocks motivate live ROS~2 monitors~\cite{desai2017drona,ferrando2020rosmonitoring} plus a Safety Simplex arbiter enforcing watchdog cutoffs and bounded retry/abort.
+
+\textbf{Calibrated perception and hazard sensing.} Pinhole error past $r^*=0.732$\,m (Fig.~\ref{fig:analytics}b) and 9.10\% corridor reach (Fig.~\ref{fig:analytics}a) motivate RGB-D/stereo depth, visual-servoing docking, force-regulated grasping, and radiation/gas/thermal fusion.
+
+\textbf{Power--thermal resilience and SLAM.} Upgrading the 2.0$\times$ stall-limited L293D and 2\,Ah Pi~3B bank (1.18--1.33\,h, Fig.~\ref{fig:analytics}c), with brownout HIL tests and encoder--LiDAR factor-graph SLAM, enables field operation.

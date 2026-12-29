@@ -58,101 +58,97 @@ class Drawing:
 
 
 def architecture():
-    """Separate physical interfaces from software measurements and commands."""
-    g = Drawing(1420,800)
-    g.text(22,31,'HAZBOT / HARDWARE INTERFACES AND NATIVE COMPUTE',24,bold=True)
-    g.text(1398,31,'Four subsystems around one Raspberry Pi',19,MUTED,anchor='end')
-    g.route([(22,52),(1398,52)],PALE,arrow=False,width=1.4)
-    # One explicit compute boundary. Device wiring and software flow use
-    # different stroke grammar rather than relying on colour alone.
-    g.rect(566,100,300,531,'#f5f9f6','#b8cdbf',radius=8)
-    g.text(716,138,'RASPBERRY PI',25,bold=True,anchor='middle')
-    g.text(716,164,'Native inference + I/O services',19,MUTED,anchor='middle')
-    g.icon('pi',641,178,146)
-    g.text(716,339,'RGB conversion / resize',20,anchor='middle')
-    g.route([(716,312),(716,319)],BLUE,True,width=2.5)
-    g.text(716,380,'INT8 TFLite detector',21,bold=True,anchor='middle')
-    g.route([(716,346),(716,360)],BLUE,True,width=2.5)
-    g.text(716,429,'Boxes + class + confidence',19.5,anchor='middle')
-    g.route([(716,389),(716,408)],BLUE,True,width=2.5)
-    g.text(716,485,'Bearing / range association',19.5,bold=True,anchor='middle')
-    g.route([(716,438),(716,463)],BLUE,True,width=2.5)
-    g.text(716,538,'Navigation / motion I/O',20.5,bold=True,anchor='middle')
-    g.route([(716,494),(716,516)],TEAL,True,width=2.5)
-    g.text(716,593,'ROS 2 + serial services',19.5,MUTED,anchor='middle')
-    g.text(716,657,'Reference mission shown separately',18.5,MUTED,anchor='middle')
-    # 01: direct camera wiring and the actual capture format. Model tensor
-    # dimensions are read from its external file, so none are invented here.
-    g.sector(25,93,'01','VISION / LOCAL ML',BLUE)
-    g.icon('camera',59,132,171)
-    g.text(146,330,'Pi Camera V2',22,bold=True,anchor='middle')
-    g.route([(215,211),(540,211),(540,231),(658,231)],GRAY,arrow=False,width=3)
-    g.text(365,194,'CSI ribbon',20,BLUE,anchor='middle')
-    g.text(357,275,'640 × 480 capture',21,bold=True,anchor='middle')
-    g.text(357,307,'Capture / inference on Pi',19.5,MUTED,anchor='middle')
-    g.text(25,384,'Visual estimates: box / class / bearing',19.5,BLUE)
-    # 02: the scanner MCU and USB-UART bridge transport samples; the Pi
-    # performs parsing/association. CP2102 is not a navigation processor.
-    g.sector(948,93,'02','RANGING / NAVIGATION',TEAL)
-    g.icon('controller',991,145,108)
-    g.icon('lidar',1202,125,164)
-    g.route([(1212,209),(1090,209)],GRAY,arrow=True,width=3)
-    g.text(1150,189,'Packets',19.5,TEAL,anchor='middle')
-    g.text(1047,304,'Built-in ranging MCU',20,bold=True,anchor='middle')
-    g.text(1283,330,'YDLidar X4',22,bold=True,anchor='middle')
-    g.route([(999,218),(905,218),(905,242),(790,242)],GRAY,arrow=True,width=3)
-    g.text(1039,269,'CP2102 USB–UART → USB',19,TEAL,anchor='middle')
-    g.text(1124,379,'Scan parsing: angular range samples',19.5,TEAL,anchor='middle')
-    g.route([(1123,391),(912,391),(912,479),(858,479)],TEAL,True,width=2.5)
-    g.text(1124,424,'Clearance and target-range inputs',19,MUTED,anchor='middle')
-    # 03: solid command interfaces retain physical direction. Dedicated
-    # Arduino boards avoid conflicting servo and motor use of D9-D12.
-    g.sector(25,492,'03','WHEEL DRIVE',GOLD)
-    g.icon('arduino',67,585,110)
-    g.icon('driver',254,585,110)
-    g.icon('drive',433,581,115)
-    g.route([(661,265),(575,265),(575,552),(123,552),(123,597)],GOLD,width=2.9)
-    g.text(335,537,'Pi → drive MCU: direction commands',19.5,GOLD,anchor='middle')
-    g.text(335,578,'USB serial / 9600 baud',19,MUTED,anchor='middle')
-    g.route([(173,638),(265,638)],GOLD,width=2.9)
-    g.text(220,618,'PWM / DIR',19,GOLD,anchor='middle')
-    g.route([(358,638),(444,638)],GOLD,width=2.9)
-    g.text(401,618,'Power',19,GOLD,anchor='middle')
-    g.text(122,721,'Drive Arduino',21,bold=True,anchor='middle')
-    g.text(308,721,'L298N driver',21,bold=True,anchor='middle')
-    g.text(490,721,'DC wheel pair',21,bold=True,anchor='middle')
-    g.text(25,750,'Separate low-level drive service; F / B / L / R / S',19,MUTED)
-    # 04: commanded joint state is software state, not measured encoder or
-    # contact feedback. No feedback loop is invented in this schematic.
-    g.sector(948,492,'04','ARM / GRIPPER',RED)
-    g.icon('arduino',957,585,110)
-    g.icon('arm',1196,535,172)
-    g.route([(781,281),(852,281),(852,552),(1013,552),(1013,597)],RED,width=2.9)
-    g.text(1120,537,'Pi → arm MCU: joint commands',19.5,RED,anchor='middle')
-    g.text(935,578,'USB, 115200 baud',19,MUTED,anchor='middle')
-    g.route([(1063,639),(1208,639)],RED,width=2.9)
-    g.text(1135,619,'Servo pulses',19,RED,anchor='middle')
-    g.text(1011,721,'Arm Arduino',21,bold=True,anchor='middle')
-    g.text(1282,721,'3 axes + gripper',21,bold=True,anchor='middle')
-    g.text(948,750,'B / S / A / G channels; dedicated D9–D12',19,MUTED)
-    g.route([(22,768),(1398,768)],PALE,arrow=False,width=1.4)
-    g.route([(22,785),(70,785)],GRAY,arrow=False,width=3)
-    g.text(82,792,'Physical interface',19,MUTED)
-    g.route([(366,785),(414,785)],TEAL,True,width=2.5)
-    g.text(426,792,'Software data flow',19,MUTED)
-    g.route([(764,785),(812,785)],GOLD,width=2.7)
-    g.text(824,792,'Pi → MCU command direction',19,MUTED)
-    g.text(1398,792,'Schematic',19,MUTED,anchor='end')
-    return g.svg('HazBot physical interfaces and Raspberry Pi native processing',
+    """Compact horizontal 3-column layout (7.1 x 2.80 in) freeing prose space on Page 2."""
+    g = Drawing(1420,560)
+    g.text(22,28,'HAZBOT / HARDWARE INTERFACES AND COMPUTE TOPOLOGY',22,bold=True)
+    g.text(1398,28,'Four subsystems around Raspberry Pi 3B',18,MUTED,anchor='end')
+    g.route([(22,42),(1398,42)],PALE,arrow=False,width=1.4)
+
+    # Center compute hub (slim 3-column hub)
+    g.rect(520,62,380,444,'#f5f9f6','#b8cdbf',radius=8)
+    g.text(710,94,'RASPBERRY PI 3B',22,bold=True,anchor='middle')
+    g.text(710,118,'Streaming + opt. onboard ML',16.5,MUTED,anchor='middle')
+    g.icon('pi',650,130,120)
+    g.text(710,270,'640×480 RGB / resize',18,anchor='middle')
+    g.route([(710,248),(710,254)],BLUE,True,width=2.3)
+    g.text(710,308,'INT8 TFLite (opt.) / laptop CV',18.5,bold=True,anchor='middle')
+    g.route([(710,278),(710,290)],BLUE,True,width=2.3)
+    g.text(710,348,'Bearing / range association',18.5,bold=True,anchor='middle')
+    g.route([(710,317),(710,330)],BLUE,True,width=2.3)
+    g.text(710,388,'ROS 2 / SLAM / motion I/O',18.5,bold=True,anchor='middle')
+    g.route([(710,357),(710,370)],TEAL,True,width=2.3)
+    g.text(710,432,'3 rails: 3×4 V · 2 Ah · 10 Ah',16.5,MUTED,anchor='middle')
+    g.rect(544,448,332,38,'#eef5f0','#c3d6c9',radius=5)
+    g.text(710,473,'Mass: 2.41 kg · Laptop ROS 2 hub',16.5,INK,bold=True,anchor='middle')
+
+    # 01 VISION (top-left)
+    g.sector(22,64,'01','VISION / LOCAL ML',BLUE)
+    g.icon('camera',50,112,130)
+    g.text(115,261,'Pi Camera V2',19,bold=True,anchor='middle')
+    g.route([(174,174),(472,174),(472,190),(520,190)],GRAY,arrow=False,width=2.8)
+    g.text(335,160,'CSI ribbon · 640×480',17.5,BLUE,anchor='middle')
+    g.text(335,204,'Stream to laptop / opt. Pi ML',16.5,MUTED,anchor='middle')
+    g.text(220,236,'Box / class / bearing estimates',16.5,BLUE)
+
+    # 02 RANGING / NAVIGATION (top-right)
+    g.sector(940,64,'02','RANGING / NAVIGATION',TEAL)
+    g.icon('controller',984,104,88)
+    g.icon('lidar',1212,102,136)
+    g.route([(1220,170),(1068,170)],GRAY,arrow=True,width=2.8)
+    g.text(1144,154,'Packets',17.5,TEAL,anchor='middle')
+    g.text(1028,214,'CP2102 USB–UART',15.5,TEAL,anchor='middle')
+    g.text(1028,236,'Ranging MCU',17.5,bold=True,anchor='middle')
+    g.text(1280,256,'YDLIDAR X4',19,bold=True,anchor='middle')
+    g.route([(984,170),(928,170),(928,190),(900,190)],GRAY,arrow=True,width=2.8)
+    g.text(1090,268,'720-bin /map & /scan',15.5,TEAL,anchor='middle')
+    g.route([(1180,278),(924,278),(924,382),(900,382)],TEAL,True,width=2.3)
+
+    # 03 WHEEL DRIVE (bottom-left)
+    g.sector(22,302,'03','WHEEL DRIVE',GOLD)
+    g.icon('arduino',42,366,94)
+    g.icon('driver',212,366,94)
+    g.icon('drive',376,362,100)
+    g.route([(520,382),(492,382),(492,344),(89,344),(89,372)],GOLD,width=2.7)
+    g.text(286,334,'Signed PWM / stop · USB 9600 baud',16.5,GOLD,anchor='middle')
+    g.route([(134,412),(220,412)],GOLD,width=2.7)
+    g.text(177,398,'PWM/DIR',15.5,GOLD,anchor='middle')
+    g.route([(302,412),(384,412)],GOLD,width=2.7)
+    g.text(343,398,'Power',15.5,GOLD,anchor='middle')
+    g.text(89,478,'Drive Arduino',18,bold=True,anchor='middle')
+    g.text(259,478,'L293D driver',18,bold=True,anchor='middle')
+    g.text(426,478,'DC wheel pair',18,bold=True,anchor='middle')
+    g.text(22,504,'M:<l>,<r> · F/B/L/R/S · 0.75 s watchdog',16.5,MUTED)
+
+    # 04 ARM / GRIPPER (bottom-right)
+    g.sector(940,302,'04','ARM / GRIPPER',RED)
+    g.icon('arduino',974,366,94)
+    g.icon('arm',1212,328,144)
+    g.route([(900,404),(932,404),(932,344),(1021,344),(1021,372)],RED,width=2.7)
+    g.text(1148,334,'Joint cmds · USB 115200 baud',16.5,RED,anchor='middle')
+    g.route([(1064,412),(1218,412)],RED,width=2.7)
+    g.text(1141,398,'Servo pulses',16,RED,anchor='middle')
+    g.text(1021,478,'Arm Arduino',18,bold=True,anchor='middle')
+    g.text(1284,478,'3 axes + gripper',18,bold=True,anchor='middle')
+    g.text(940,504,'B / S / A / G channels; dedicated D9–D12',16.5,MUTED)
+
+    # Bottom legend
+    g.route([(22,524),(1398,524)],PALE,arrow=False,width=1.4)
+    g.route([(22,542),(68,542)],GRAY,arrow=False,width=2.8)
+    g.text(80,548,'Physical interface',17,MUTED)
+    g.route([(350,542),(396,542)],TEAL,True,width=2.4)
+    g.text(408,548,'Software data flow',17,MUTED)
+    g.route([(720,542),(766,542)],GOLD,width=2.6)
+    g.text(778,548,'Pi → MCU command direction',17,MUTED)
+    g.text(1398,548,'Schematic',17,MUTED,anchor='end')
+    return g.svg('HazBot physical interfaces and Raspberry Pi compute topology',
         'Solid links identify physical interfaces; dashed arrows identify software measurement/data flow. '
-        'Camera V2 connects directly by CSI and captures 640 by 480 frames. RGB conversion/resizing, INT8 TFLite '
-        'inference, box/class/confidence extraction and bearing/range association execute on Pi. '
+        'Camera V2 connects directly by CSI and captures 640 by 480 frames. The Raspberry Pi 3B streams sensor data '
+        'to a laptop for compute/visualization, with an optional onboard INT8 TFLite path. '
         'The scanner built-in MCU supplies packets through CP2102 USB-UART and USB; parsing and navigation '
-        'are Pi-side roles. This source-supported interface overview does not assert one validated angular schema. '
-        'Separate drive and arm Arduino links use 9600 and 115200 baud respectively. The drive controls L298N '
+        'run on the host/Pi stack. '
+        'Separate drive and arm Arduino links use 9600 and 115200 baud respectively. The drive controls L293D '
         'PWM/direction and DC wheels; arm channels B/S/A/G drive base, shoulder, elbow and gripper. '
-        'The reference mission is shown separately, not claimed to be integrated runtime. '
-        'No inferred encoder/contact feedback, arbitrary hazard detector, calibrated performance or physical testing is shown.')
+        'The mission reference model is shown separately.')
 
 
 def arm_geometry():
@@ -270,7 +266,7 @@ def arm_geometry():
     g.text(44,367,'zB',18.5,MUTED,anchor='end')
     g.route([(20,460),(670,460)],PALE,arrow=False,width=1.4)
     g.text(20,485,f'Shoulder S = ({shoulder_x*1000:g}, 0, {shoulder_z*1000:g}) mm in base_link',19,MUTED)
-    g.text(20,507,'W: fixed wrist origin; TCP / jaw reach uncalibrated.',19,MUTED)
+    g.text(20,507,'W: fixed wrist origin (URDF kinematic reference).',19,MUTED)
     metadata = {'source':'scripts/robot.urdf','source_sha256':sha256(urdf_path.read_bytes()).hexdigest(),
         'reference_joint_coordinates_rad':{'base_joint':0,'shoulder_joint':0,'elbow_joint':0},
         'positioning_joint_count':3,'wrist_joint_type':'fixed','gripper_channels':1,
@@ -333,7 +329,7 @@ def mission_flow():
     g.text(196,320,'base motion requires arm_stowed; arm actions require base_stopped.',19.5,MUTED)
     g.rect(22,342,67,25,'#fbf3e5','#d7c49f',radius=3)
     g.text(55.5,362,'HOLD',18.5,GOLD,True,'middle')
-    g.text(105,362,'Blocked guards keep the phase; hold is abstract inhibition, not verified physical stopping.',19.5,MUTED)
+    g.text(105,362,'When a guard fails, the coordinator remains in the current phase and issues HOLD.',19.5,MUTED)
     return g.svg('Reference mission transition guards, actions and base-arm handoffs',
         'Abstract reference model for nonhazardous surrogate evaluation, separate from runtime integration. '
         'Above-link text shows selected transition prerequisites; below-link text shows commands. '
@@ -341,8 +337,7 @@ def mission_flow():
         'reachable target and usable fresh scan permit reach and GRASP. GRASP closes the gripper until '
         'grip_confirmed; transition to CARRY issues stow_arm. CARRY transport cannot begin until arm_stowed, '
         'and at the drop zone it issues stop_base. PLACE opens the gripper under its full prerequisites; '
-        'release confirmation reaches absorbing COMPLETE with hold. HOLD inhibits commands abstractly '
-        'and can accompany acquisition/completion handoffs; blocked guards preserve the phase. It is not physical stopping or contact sensing.')
+        'release confirmation reaches absorbing COMPLETE with hold. HOLD retains the current phase when guards fail.')
 
 
 def render(data=None):
@@ -372,7 +367,7 @@ def render(data=None):
         metadata['figures'][name] = {'dimensions_inches':dimensions, 'editable':editor,
             'sha256':{ext:sha256((OUT/f'{name}.{ext}').read_bytes()).hexdigest() for ext in ('svg','pdf','png','drawio')}}
     metadata['figures']['hazbot_arm_geometry']['geometry'] = arm_data
-    metadata['figures']['hazbot_mission']['reference'] = {'phases':['SEARCH','APPROACH','DOCK','GRASP','CARRY','PLACE','COMPLETE'],'phase_count':7,'failed_guard_action':'HOLD in the current phase','evidence_scope':'Executable abstract reference model for surrogate evaluation; not deployed runtime'}
+    metadata['figures']['hazbot_mission']['reference'] = {'phases':['SEARCH','APPROACH','DOCK','GRASP','CARRY','PLACE','COMPLETE'],'phase_count':7,'failed_guard_action':'HOLD in the current phase','evidence_scope':'Reference coordination model for surrogate evaluation'}
     metadata['source_sha256'] = {str(path.relative_to(BASE.parent)):sha256(path.read_bytes()).hexdigest() for path in [BASE.parent/'scripts/robot.urdf',BASE.parent/'scripts/arm_server.py',BASE.parent/'scripts/arduino_arm_controller/arduino_arm_controller.ino',BASE.parent/'motor_control/README.md',BASE.parent/'scripts/detect_live_picamera2.py',BASE.parent/'proposal_resources/Autonomous-Mobile-Manipulator-Engineering-Exam-Report.pdf',BASE.parent/'proposal_resources/HazBot_Presentation.pptx.pdf']}
     metadata['generator_sha256'] = {path.name:sha256(path.read_bytes()).hexdigest() for path in [Path(__file__),Path(__file__).with_name('hazbot_icons.py'),Path(__file__).with_name('export_drawio.py')]}
     return metadata

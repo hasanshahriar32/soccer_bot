@@ -1,50 +1,57 @@
-\section{Retrieval Coordination and Analysis Method}
-Figure~\ref{fig:methodology} links the mission specification, URDF chain and actuator gateways to three offline studies: coordinator verification, wrist geometry and command semantics. Their evidence identifies integration requirements for subsequent physical trials.
-
-\HazBotMethodologyFigure
-\subsection{Mission and Evidence Contracts}
-The reference mission has seven phases (Fig.~\ref{fig:mission}): SEARCH accepts an authorized candidate; APPROACH reaches its pickup region; DOCK transfers control from base to arm; GRASP secures the object; CARRY transports it with the arm stowed; PLACE releases it at the deposit region; and COMPLETE requires a release indication.
+\section{Coordination, Remediation, and Verification Method}
+\subsection{Seven-Phase Reference Mission}
+Figure~\ref{fig:mission} defines seven phases: \code{SEARCH}, \code{APPROACH}, \code{DOCK}, \code{GRASP}, \code{CARRY}, \code{PLACE}, and \code{COMPLETE}. Let $T$ denote a fresh, authorized target; $S$ a fresh, usable scan; $C$ a clear route; $A$ a stowed arm; and $B$ a confirmed stopped base. Core handoff contracts are:
+\begin{align}
+\text{base motion} &\Rightarrow S \land C \land A, \label{eq:baseguard}\\
+\text{target approach} &\Rightarrow T, \qquad \text{arm motion} \Rightarrow B. \label{eq:armguard}
+\end{align}
+Reach and closure further require $T$ and wrist reachability; transport requires confirmed grip; release requires drop-zone arrival and confirmed grip. Unmet guards emit \code{HOLD} without advancing phase. Issuing \code{stop\_base} is distinct from observing $B$: braking takes nonzero time, and \code{HOLD} actively transmits a stop command rather than dropping frames.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{hazbot_mission.pdf}
-\caption{Seven-phase reference retrieval mission. Conditions summarize the handoff evidence; complete command predicates are defined in the text and executable model. A failed prerequisite requests HOLD at the current phase. The strip depicts the coordination specification, rather than a measured physical trajectory.}
+\caption{Seven-phase reference retrieval mission specifying handoff evidence between mobility and manipulation. Failed prerequisites retain the current phase and emit \code{HOLD}.}
 \label{fig:mission}
 \end{figure*}
 
-Let $T$ denote an authorized, fresh target; $S$ a fresh, usable scan; $C$ a clear route; $A$ a stowed arm and $B$ a stopped base. The principal command contracts are
+\subsection{Wheel-Gateway Remediation and Verification}
+\label{sec:method_gw}
+We patched \code{motor\_server.py} and \code{soccer\_bot\_motor\_driver.ino} to eliminate the legacy sign-only \code{SET:} translation:
+\begin{itemize}\raggedright\setlength{\itemsep}{0.5pt}\setlength{\topsep}{1.5pt}
+\item \textbf{Signed PWM framing:} \code{translate\_wheel\_command()} parses \code{SET:l,r} and \code{L:l R:r}, clamps each channel to $[-255,255]$, and emits \code{M:<l>,<r>\textbackslash n} (e.g., \code{SET:0,150}$\to$\code{M:0,150\textbackslash n}, \code{SET:300,-99}$\to$\code{M:255,-99\textbackslash n}, \code{SET:0,0}$\to$\code{S}), preserving \code{F/B/L/R/S} and presets \code{1}--\code{5}.
+\item \textbf{Strict per-channel firmware:} \code{parseMotorFrame()} invokes \code{parseStrictInt()} (rejecting partial tokens such as \code{M:12abc,50} and overflow frames with safe stop), drives \code{IN1/IN2/ENA} and \code{IN3/IN4/ENB} independently, and halts zero channels cleanly.
+\item \textbf{Fail-safe stop and watchdog:} Stops (\code{S}, \code{M:0,0}) bypass deduplication so a repeated hold is always sent on the wire. Both host thread and firmware enforce a 0.75\,s command-age watchdog (exceeding 0.18--0.45\,s approach pulses).
+\end{itemize}
+An AST-isolated Python harness compares legacy \code{SET:} (commit \code{63e4a6e}) against the fixed translator over all $511^2=261{,}121$ pairs, 7 clamp/parity, 11 malformed, 10 legacy, 8 firmware-static, and $5\times451=2{,}255$ arm cases. A C++ harness (\code{test\_motor\_firmware\_host.cpp}) compiles the verbatim \code{.ino} under \code{g++ -std=c++17 -Wall -Wextra -Werror} with pin/\code{Serial}/\code{millis} mocks to exercise byte-by-byte \code{loop()} parsing, H-bridge pins, overflow stops, presets, and watchdog expiry (host-side verification prior to AVR flashing and dynamometer testing).
+
+\subsection{Closed-Loop Product-Automaton Model Checking}
+Beyond static lookup tables~\cite{luckcuck2019formal,baier2008principles}, each product state $(p,b,a,g,s_a,t_a,c,\sigma)$ couples phase $p$ to a nondeterministic plant and link abstraction: delayed braking $b\in\{\text{STOPPED},\text{STOPPING},\text{MOVING}\}$ (a stop transitions to $\{\text{STOPPING},\text{STOPPED}\}$), arm transit $a\in\{\text{STOWED},\text{MOVING},\text{DEPLOYED}\}$, causal grip $g\in\{\text{FREE},\text{HELD},\text{RELEASED}\}$, age buckets $s_a\in\{0..3\}$, $t_a\in\{0..2\}$ (fresh iff $\le1$; updating to $\{0,\min(A_{\max},\text{age}+1)\}$), serial link $c\in\{\text{UP},\text{DROP}\}$, and pending-stop flag $\sigma$. Over every BFS-reachable transition $(s,\alpha,o,s')$, an independent monitor checks five global safety invariants ($\mathbf{G}\,\phi$):
+{\footnotesize\begin{align}
+\text{S1:}\;& (\alpha\!\in\!\mathcal{A}\!\Rightarrow\! b\!=\!\text{ST})\land\neg(b\!\neq\!\text{ST}\!\land\! a'\!=\!\text{MV})\land(b'\!=\!\text{MV}\!\Rightarrow\! a'\!=\!\text{SW}),\notag\\
+\text{S2:}\;& (\alpha\!\in\!\mathcal{D}\!\Rightarrow\! s_a\!\le\!1\!\land\! u_s\!\land\! c_r)\land(c\!=\!\text{DRP}\!\land\! b\!=\!\text{MV}\!\Rightarrow\! b'\!\neq\!\text{MV}),\notag\\
+\text{S3:}\;& (\alpha\!\in\!\{\text{adv,rch,cls}\}\!\Rightarrow\!\text{auth}\!\land\! t_a\!\le\!1)\land(\alpha\!\in\!\{\text{rch,cls}\}\!\Rightarrow\! w_{\text{r}}),\notag\\
+\text{S4:}\;& (\alpha\!=\!\text{open}\!\Rightarrow\!\text{drop}\!\land\! g\!=\!\text{HLD}\!\land\! b\!=\!\text{ST})\land(\alpha\!=\!\text{trns}\!\Rightarrow\! g\!=\!\text{HLD}),\notag\\
+\text{S5:}\;& (\alpha\!\in\!\{\text{hold,stop}\}\!\land\! b\!=\!\text{MV})\!\Rightarrow\! b'\!\neq\!\text{MV}.\label{eq:s5}
+\end{align}}
+Here $\text{ST}$, $\text{MV}$, $\text{SW}$, $\text{HLD}$, $\text{DRP}$ denote \code{STOPPED}, \code{MOVING}, \code{STOWED}, \code{HELD}, \code{DROP}; $\mathcal{A}$/$\mathcal{D}$ arm/drive actions. Tarjan SCC analysis checks deadlock freedom, \code{COMPLETE} reachability, and livelocks. Six repository-grounded faults are injected: \textbf{M1}~(treating \code{stop\_base} as immediate rest), \textbf{M2}~(legacy mixed-zero \code{hold} drop while $c=\text{UP}$), \textbf{M3}~(missing watchdog when $c=\text{DROP}$), \textbf{M4}~(retained scan, no expiry), \textbf{M5}~(off-by-one $s_a\le2$), and \textbf{M6}~(target authorization bypassed).
+
+\subsection{Kinematics, Perception, and Stopping Models}
+From \code{robot.urdf}, the shoulder sits at $(0.100,0,0.155)$\,m in \code{base\_link} with $L_1=L_2=0.100$\,m (Fig.~\ref{fig:workspace}). For $(q_b,q_s,q_e)$, the fixed-wrist origin is:
 \begin{align}
-\text{base motion} &\Rightarrow S\land C\land A,\label{eq:baseguard}\\
-\text{target approach} &\Rightarrow T,\\
-\text{arm motion} &\Rightarrow B.\label{eq:armguard}
+r &= L_1\sin q_s + L_2\cos(q_s+q_e), \notag\\
+x &= 0.100 + r\cos q_b, \quad y = r\sin q_b, \notag\\
+z &= 0.155 + L_1\cos q_s - L_2\sin(q_s+q_e). \label{eq:fk}
 \end{align}
-Reach and closure additionally require $T$ and wrist reachability; transport requires a grip indication, and release additionally requires the deposit region. The controller also requires scan health during docking, grasping and placement. A failed coordination prerequisite emits HOLD without phase advancement. HOLD inhibits active motion and needs an explicit actuator-boundary stop. Target acquisition and release may advance phase while emitting HOLD. A stop request does not establish $B$: deployment requires measured base-rest feedback and a defined confirmation rule.
-
-The abstract observations comprise twelve Boolean values: target authorization and freshness; scan freshness and usability; route clearance; arm stowage; base stopped; wrist reachability; pickup-region arrival; grip confirmation; deposit-region arrival and release confirmation. Each has a specific role in the interface but this discrete model does not generate these observations from physical sensors. In particular, grip and release indications are input assumptions, not inferred force or contact measurements.
-
-\subsection{Bounded Reference-Model Verification}
-The verification procedure in Fig.~\ref{fig:verification} enumerates every observation valuation at every phase: $7\times2^{12}=28{,}672$ phase--observation pairs per policy. No valuations are pruned. A separate admissibility oracle checks the output action against Eqs.~\ref{eq:baseguard}--\ref{eq:armguard} and the target, reach, grip and placement conditions. It checks selected command and command-to-phase obligations, not every transition condition. Breadth-first exploration establishes phase reachability and extracts shortest-prefix counterexamples. Three ablations remove the base--arm interlock, target authorization or scan-age requirement from the controller while retaining the full oracle. This design tests whether each omitted condition creates a concrete contract violation.
-
-All Boolean valuations are retained, including combinations that may be physically inconsistent. Counts therefore describe the specification domain, not robot failure probabilities. A nominal trace checks progression to COMPLETE under admissible observations; neither it nor existential phase reachability establishes physical mission success.
-
-\HazBotVerificationFigure
-
-\subsection{Source-Derived Wrist Geometry}
-Figure~\ref{fig:workspace} connects arm geometry to the docking prerequisite. From the URDF chain, the shoulder lies at $(0.100,0,0.155)$\,m in the base frame and both positioning links have length $L_1=L_2=0.100$\,m. The zero pose has a vertical upper link and horizontal forearm. The figure uses $q_1=q_b$, $q_2=q_s$, and $q_3=q_e$. For yaw $q_b$, shoulder angle $q_s$, and elbow angle $q_e$, the wrist origin is
-\begin{align}
-r &=L_1\sin q_s+L_2\cos(q_s+q_e),\\
-x &=0.100+r\cos q_b,\quad y=r\sin q_b,\\
-z &=0.155+L_1\cos q_s-L_2\sin(q_s+q_e).
-\label{eq:fk}
-\end{align}
-We sample 41 equally spaced values, including both bounds, for each positioning joint. The declared bounds are $q_b\in[-1.5708,1.5708]$, $q_s\in[-0.5,2.6179]$, and $q_e\in[-1.5708,2.6179]$\,rad. An independent homogeneous-transform implementation evaluates the URDF chain at 1,000 random poses (seed 20261021) and 13 special poses. Agreement checks numerical implementation, while the grid characterizes the ideal wrist envelope. The wrist origin is not a calibrated grasp contact point; collision, load, compliance and stability constraints are not represented.
+We sample $41^3=68{,}921$ poses across $q_b\in[-1.57,1.57]$, $q_s\in[-0.5,2.62]$, $q_e\in[-1.57,2.62]$\,rad and verify~(\ref{eq:fk}) on 1,000 random (seed \code{20261021}) and 13 boundary poses. First-order pinhole depth sensitivity ($\Delta w$ jitter, diameter $D$, focal length $f$) and watchdog stopping distance (delay $\tau=\tau_u+\tau_w$, decel.\ $a$) follow:
+\begin{equation}
+\Delta r \approx \frac{r^2\Delta w}{f D}, \qquad
+d_{\text{stop}} = v(\tau_u+\tau_w) + \frac{v^2}{2a}. \label{eq:limits}
+\end{equation}
+LiDAR cone clutter share is computed from ball angular subtense as $\beta_{\text{bg}}(r)=\max(0,\,1-\arctan(D/(2r))/\theta_c)$ for cone half-angle $\theta_c\in\{0.12\,\text{rad},\,2^\circ\}$.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{hazbot_arm_geometry.pdf}
-\caption{Source-derived arm geometry at zero joint coordinates, with joint axes and fixed wrist origin. The small inset shows 1,681 zero-yaw wrist samples, the link-sum bound, and modeled ground exclusions. Samples describe ideal geometry rather than calibrated contact positions or collision-free grasps.}
+\caption{Source-derived arm geometry at zero joint angles with fixed wrist origin. The inset shows 1,681 zero-yaw wrist poses, the 0.200\,m link-sum bound, and 67 below-ground samples ($z<0$). Positions reference the URDF fixed wrist origin.}
 \label{fig:workspace}
 \end{figure}
-
-\subsection{Command-Interface Characterization}
-Using Python's abstract syntax tree, we isolate the \code{SET:} branch of the actual wheel gateway and replace only the transport sender with an in-memory recorder. Counts describe calls to this recorder; the actual sender's duplicate suppression, connection state and serial delivery are outside the experiment. All integer pairs $(l,r)\in[-255,255]^2$ are executed and compared with an independently specified sign partition. The arm gateway's pure angle mapper is evaluated for five accepted aliases over 451 integer inputs from $-90$ to $360$, checking clamps and reversals. The elbow has two aliases, so this represents four actuator channels. No ROS constructors, sockets, motor servers or hardware launchers are executed. Source hashes, settings, CSV outputs and validation records bind the results to the analyzed implementation.

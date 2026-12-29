@@ -1,0 +1,6 @@
+age_max,reachable_states,transitions_checked,violating_transitions,deadlocks,noncomplete_sccs,host_runtime_ms
+1,312,32960,0,0,14,59.0
+2,468,49496,0,0,14,102.0
+3,594,61040,0,0,14,104.5
+4,720,72584,0,0,14,134.3
+5,846,84128,0,0,14,149.2

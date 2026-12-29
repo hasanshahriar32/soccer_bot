@@ -1,0 +1,470 @@
+{
+  "analysis": "Comprehensive source-derived analytical, optical, UART, scaling, and static-contract study",
+  "date": "2026-12-29",
+  "script_sha256": "bd5993ba60545029f6713e3f5fc4571ac88c5676b850b44a7b16848214dc0674",
+  "study_1_docking_reachability": {
+    "corridor_m": {
+      "x_min": 0.255,
+      "x_max": 0.285,
+      "x_ideal": 0.27,
+      "y_half": 0.035
+    },
+    "urdf_shoulder_m": [
+      0.1,
+      0.0,
+      0.155
+    ],
+    "link_sum_wrist_m": 0.2,
+    "ideal_jaw_tip_upper_bound_m": 0.28500000000000003,
+    "by_height": [
+      {
+        "height_label": "ground_z0",
+        "z_m": 0.0,
+        "max_on_axis_wrist_x_m": 0.2264,
+        "max_on_axis_jaw_tip_bound_x_m": 0.3392,
+        "corridor_samples": 4331,
+        "wrist_reachable_count": 0,
+        "wrist_reachable_pct": 0.0,
+        "jaw_tip_upper_bound_count": 4331,
+        "jaw_tip_upper_bound_pct": 100.0
+      },
+      {
+        "height_label": "tennis_ball_center",
+        "z_m": 0.0335,
+        "max_on_axis_wrist_x_m": 0.2589,
+        "max_on_axis_jaw_tip_bound_x_m": 0.3578,
+        "corridor_samples": 4331,
+        "wrist_reachable_count": 394,
+        "wrist_reachable_pct": 9.1,
+        "jaw_tip_upper_bound_count": 4331,
+        "jaw_tip_upper_bound_pct": 100.0
+      },
+      {
+        "height_label": "cricket_ball_center",
+        "z_m": 0.036,
+        "max_on_axis_wrist_x_m": 0.2607,
+        "max_on_axis_jaw_tip_bound_x_m": 0.359,
+        "corridor_samples": 4331,
+        "wrist_reachable_count": 664,
+        "wrist_reachable_pct": 15.33,
+        "jaw_tip_upper_bound_count": 4331,
+        "jaw_tip_upper_bound_pct": 100.0
+      },
+      {
+        "height_label": "carry_height_80mm",
+        "z_m": 0.08,
+        "max_on_axis_wrist_x_m": 0.2854,
+        "max_on_axis_jaw_tip_bound_x_m": 0.375,
+        "corridor_samples": 4331,
+        "wrist_reachable_count": 4189,
+        "wrist_reachable_pct": 96.72,
+        "jaw_tip_upper_bound_count": 4331,
+        "jaw_tip_upper_bound_pct": 100.0
+      },
+      {
+        "height_label": "shoulder_height",
+        "z_m": 0.155,
+        "max_on_axis_wrist_x_m": 0.3,
+        "max_on_axis_jaw_tip_bound_x_m": 0.385,
+        "corridor_samples": 4331,
+        "wrist_reachable_count": 4331,
+        "wrist_reachable_pct": 100.0,
+        "jaw_tip_upper_bound_count": 4331,
+        "jaw_tip_upper_bound_pct": 100.0
+      }
+    ],
+    "stop_threshold_comparison_at_tennis_ball_z": [
+      {
+        "controller": "auto_approach_ball_ideal",
+        "source": "scripts/auto_approach_ball.py",
+        "stop_dist_m": 0.27,
+        "wrist_margin_at_ball_z_m": -0.0111,
+        "jaw_tip_bound_margin_at_ball_z_m": 0.0878,
+        "wrist_reaches_on_axis": false,
+        "jaw_tip_bound_reaches_on_axis": true
+      },
+      {
+        "controller": "autonomous_ball_chaser_12in",
+        "source": "src/soccer_navigation/soccer_navigation/autonomous_ball_chaser_node.py",
+        "stop_dist_m": 0.3048,
+        "wrist_margin_at_ball_z_m": -0.0459,
+        "jaw_tip_bound_margin_at_ball_z_m": 0.053,
+        "wrist_reaches_on_axis": false,
+        "jaw_tip_bound_reaches_on_axis": true
+      },
+      {
+        "controller": "web_teleop_autopilot",
+        "source": "motor_control/web_teleop_server.py",
+        "stop_dist_m": 0.35,
+        "wrist_margin_at_ball_z_m": -0.0911,
+        "jaw_tip_bound_margin_at_ball_z_m": 0.0078,
+        "wrist_reaches_on_axis": false,
+        "jaw_tip_bound_reaches_on_axis": true
+      }
+    ],
+    "note": "Exact geometric/IK check on URDF coordinates. Jaw-tip bound adds 0.025 m pivot + 0.060 m jaw length linearly without modeling jaw opening angle, collision, or torque."
+  },
+  "study_2_optical_pinhole_error": {
+    "image_width_px": 640,
+    "fov_h_deg": 62.0,
+    "focal_length_px": 532.569,
+    "tennis_ball_diam_m": 0.067,
+    "cricket_ball_diam_m": 0.072,
+    "critical_range_1px_exceeds_15mm_m": 0.732,
+    "critical_range_2px_exceeds_15mm_m": 0.517,
+    "table": [
+      {
+        "range_m": 0.25,
+        "tennis_bbox_w_px": 142.73,
+        "cricket_bbox_w_px": 153.38,
+        "range_err_1px_cm": 0.18,
+        "range_err_2px_cm": 0.36,
+        "range_err_4px_cm": 0.72,
+        "center_bearing_res_deg": 0.1076,
+        "lateral_err_1px_cm": 0.05
+      },
+      {
+        "range_m": 0.27,
+        "tennis_bbox_w_px": 132.16,
+        "cricket_bbox_w_px": 142.02,
+        "range_err_1px_cm": 0.21,
+        "range_err_2px_cm": 0.41,
+        "range_err_4px_cm": 0.84,
+        "center_bearing_res_deg": 0.1076,
+        "lateral_err_1px_cm": 0.05
+      },
+      {
+        "range_m": 0.35,
+        "tennis_bbox_w_px": 101.95,
+        "cricket_bbox_w_px": 109.56,
+        "range_err_1px_cm": 0.35,
+        "range_err_2px_cm": 0.7,
+        "range_err_4px_cm": 1.43,
+        "center_bearing_res_deg": 0.1076,
+        "lateral_err_1px_cm": 0.07
+      },
+      {
+        "range_m": 0.5,
+        "tennis_bbox_w_px": 71.36,
+        "cricket_bbox_w_px": 76.69,
+        "range_err_1px_cm": 0.71,
+        "range_err_2px_cm": 1.44,
+        "range_err_4px_cm": 2.97,
+        "center_bearing_res_deg": 0.1076,
+        "lateral_err_1px_cm": 0.09
+      },
+      {
+        "range_m": 0.75,
+        "tennis_bbox_w_px": 47.58,
+        "cricket_bbox_w_px": 51.13,
+        "range_err_1px_cm": 1.61,
+        "range_err_2px_cm": 3.29,
+        "range_err_4px_cm": 6.88,
+        "center_bearing_res_deg": 0.1076,
+        "lateral_err_1px_cm": 0.14
+      },
+      {
+        "range_m": 1.0,
+        "tennis_bbox_w_px": 35.68,
+        "cricket_bbox_w_px": 38.34,
+        "range_err_1px_cm": 2.88,
+        "range_err_2px_cm": 5.94,
+        "range_err_4px_cm": 12.63,
+        "center_bearing_res_deg": 0.1076,
+        "lateral_err_1px_cm": 0.19
+      },
+      {
+        "range_m": 1.5,
+        "tennis_bbox_w_px": 23.79,
+        "cricket_bbox_w_px": 25.56,
+        "range_err_1px_cm": 6.58,
+        "range_err_2px_cm": 13.77,
+        "range_err_4px_cm": 30.32,
+        "center_bearing_res_deg": 0.1076,
+        "lateral_err_1px_cm": 0.28
+      },
+      {
+        "range_m": 2.0,
+        "tennis_bbox_w_px": 17.84,
+        "cricket_bbox_w_px": 19.17,
+        "range_err_1px_cm": 11.88,
+        "range_err_2px_cm": 25.25,
+        "range_err_4px_cm": 57.8,
+        "center_bearing_res_deg": 0.1076,
+        "lateral_err_1px_cm": 0.38
+      },
+      {
+        "range_m": 2.5,
+        "tennis_bbox_w_px": 14.27,
+        "cricket_bbox_w_px": 15.34,
+        "range_err_1px_cm": 18.84,
+        "range_err_2px_cm": 40.74,
+        "range_err_4px_cm": 97.34,
+        "center_bearing_res_deg": 0.1076,
+        "lateral_err_1px_cm": 0.47
+      },
+      {
+        "range_m": 3.0,
+        "tennis_bbox_w_px": 11.89,
+        "cricket_bbox_w_px": 12.78,
+        "range_err_1px_cm": 27.54,
+        "range_err_2px_cm": 60.64,
+        "range_err_4px_cm": 152.01,
+        "center_bearing_res_deg": 0.1076,
+        "lateral_err_1px_cm": 0.56
+      }
+    ],
+    "note": "Exact first-order/finite-difference pinhole quantization analysis from detect_live_picamera2.py constants; excludes lens distortion and detector bbox bias."
+  },
+  "study_3_lidar_cone_exposure": {
+    "host_cone_half_deg": 6.875,
+    "edge_cone_half_deg": 2.0,
+    "range_where_bg_rays_equal_target_host_m": 0.558,
+    "range_where_bg_rays_equal_target_edge_m": 1.919,
+    "scan_bin_mismatch": {
+      "raw_lidar_bins": 720,
+      "raw_lidar_deg_per_bin": 0.5,
+      "edge_detector_consumed_bins": 360,
+      "edge_detector_assumed_deg_per_bin": 1.0,
+      "bearing_compression_factor": 2.0,
+      "max_angular_coverage_deg_if_unconverted": 180.0
+    },
+    "table": [
+      {
+        "range_m": 0.25,
+        "ball_half_angle_deg": 7.63,
+        "ball_full_angle_deg": 15.26,
+        "host_cone_fill_pct": 100.0,
+        "edge_cone_fill_pct": 100.0,
+        "host_bg_rays_pct": 0.0
+      },
+      {
+        "range_m": 0.27,
+        "ball_half_angle_deg": 7.07,
+        "ball_full_angle_deg": 14.15,
+        "host_cone_fill_pct": 100.0,
+        "edge_cone_fill_pct": 100.0,
+        "host_bg_rays_pct": 0.0
+      },
+      {
+        "range_m": 0.35,
+        "ball_half_angle_deg": 5.47,
+        "ball_full_angle_deg": 10.93,
+        "host_cone_fill_pct": 79.5,
+        "edge_cone_fill_pct": 100.0,
+        "host_bg_rays_pct": 20.5
+      },
+      {
+        "range_m": 0.5,
+        "ball_half_angle_deg": 3.83,
+        "ball_full_angle_deg": 7.67,
+        "host_cone_fill_pct": 55.8,
+        "edge_cone_fill_pct": 100.0,
+        "host_bg_rays_pct": 44.2
+      },
+      {
+        "range_m": 0.75,
+        "ball_half_angle_deg": 2.56,
+        "ball_full_angle_deg": 5.12,
+        "host_cone_fill_pct": 37.2,
+        "edge_cone_fill_pct": 100.0,
+        "host_bg_rays_pct": 62.8
+      },
+      {
+        "range_m": 1.0,
+        "ball_half_angle_deg": 1.92,
+        "ball_full_angle_deg": 3.84,
+        "host_cone_fill_pct": 27.9,
+        "edge_cone_fill_pct": 95.9,
+        "host_bg_rays_pct": 72.1
+      },
+      {
+        "range_m": 1.5,
+        "ball_half_angle_deg": 1.28,
+        "ball_full_angle_deg": 2.56,
+        "host_cone_fill_pct": 18.6,
+        "edge_cone_fill_pct": 64.0,
+        "host_bg_rays_pct": 81.4
+      },
+      {
+        "range_m": 2.0,
+        "ball_half_angle_deg": 0.96,
+        "ball_full_angle_deg": 1.92,
+        "host_cone_fill_pct": 14.0,
+        "edge_cone_fill_pct": 48.0,
+        "host_bg_rays_pct": 86.0
+      },
+      {
+        "range_m": 2.5,
+        "ball_half_angle_deg": 0.77,
+        "ball_full_angle_deg": 1.54,
+        "host_cone_fill_pct": 11.2,
+        "edge_cone_fill_pct": 38.4,
+        "host_bg_rays_pct": 88.8
+      },
+      {
+        "range_m": 3.0,
+        "ball_half_angle_deg": 0.64,
+        "ball_full_angle_deg": 1.28,
+        "host_cone_fill_pct": 9.3,
+        "edge_cone_fill_pct": 32.0,
+        "host_bg_rays_pct": 90.7
+      }
+    ],
+    "note": "Exact geometric subtense vs. configured bearing windows; ignores beam divergence and vertical pitch misalignment."
+  },
+  "study_4_uart_and_stopping_envelope": {
+    "uart_8n1_wire_timings": {
+      "wheel_legacy_1byte_9600_ms": 1.042,
+      "wheel_pwm_M_max_12bytes_9600_ms": 12.5,
+      "wheel_pwm_max_rate_9600_hz": 80.0,
+      "wheel_pwm_typical_8bytes_9600_ms": 8.333,
+      "arm_cmd_8bytes_115200_ms": 0.6944,
+      "lidar_rx_1byte_115200_ms": 0.0868
+    },
+    "arm_firmware_sweep_durations_s": {
+      "primary_180deg_at_40ms": 7.2,
+      "alt_180deg_at_20ms": 3.6,
+      "gripper_90_to_270_at_15ms": 2.7
+    },
+    "parametric_stopping_envelope": {
+      "tau_uart_s": 0.0125,
+      "tau_wdog_s": 0.75,
+      "grid": [
+        {
+          "speed_mps": 0.1,
+          "wdog_stop_cm_a0.5": 8.62,
+          "active_stop_cm_a0.5": 1.13,
+          "wdog_stop_cm_a1.0": 8.12,
+          "active_stop_cm_a1.0": 0.63,
+          "wdog_stop_cm_a2.0": 7.88,
+          "active_stop_cm_a2.0": 0.38
+        },
+        {
+          "speed_mps": 0.2,
+          "wdog_stop_cm_a0.5": 19.25,
+          "active_stop_cm_a0.5": 4.25,
+          "wdog_stop_cm_a1.0": 17.25,
+          "active_stop_cm_a1.0": 2.25,
+          "wdog_stop_cm_a2.0": 16.25,
+          "active_stop_cm_a2.0": 1.25
+        },
+        {
+          "speed_mps": 0.28,
+          "wdog_stop_cm_a0.5": 29.19,
+          "active_stop_cm_a0.5": 8.19,
+          "wdog_stop_cm_a1.0": 25.27,
+          "active_stop_cm_a1.0": 4.27,
+          "wdog_stop_cm_a2.0": 23.31,
+          "active_stop_cm_a2.0": 2.31
+        },
+        {
+          "speed_mps": 0.4,
+          "wdog_stop_cm_a0.5": 46.5,
+          "active_stop_cm_a0.5": 16.5,
+          "wdog_stop_cm_a1.0": 38.5,
+          "active_stop_cm_a1.0": 8.5,
+          "wdog_stop_cm_a2.0": 34.5,
+          "active_stop_cm_a2.0": 4.5
+        },
+        {
+          "speed_mps": 0.5,
+          "wdog_stop_cm_a0.5": 63.12,
+          "active_stop_cm_a0.5": 25.62,
+          "wdog_stop_cm_a1.0": 50.62,
+          "active_stop_cm_a1.0": 13.12,
+          "wdog_stop_cm_a2.0": 44.38,
+          "active_stop_cm_a2.0": 6.88
+        }
+      ],
+      "max_speed_for_3cm_wdog_a1_mps": 0.0384,
+      "max_speed_for_15cm_wdog_a1_mps": 0.1763,
+      "max_speed_for_3cm_active_a1_mps": 0.2328
+    },
+    "note": "Exact 8N1 UART timings and firmware delay arithmetic; stopping distances are parametric kinematics assuming constant deceleration a \u2014 NOT measured robot braking."
+  },
+  "study_5_host_compute_scaling": {
+    "translator_261121_calls_host_ms": 333.81,
+    "translator_ns_per_call_host": 1278.4,
+    "temporal_verifier_scaling": [
+      {
+        "age_max": 1,
+        "reachable_states": 312,
+        "transitions_checked": 32960,
+        "violating_transitions": 0,
+        "deadlocks": 0,
+        "noncomplete_sccs": 14,
+        "host_runtime_ms": 59.0
+      },
+      {
+        "age_max": 2,
+        "reachable_states": 468,
+        "transitions_checked": 49496,
+        "violating_transitions": 0,
+        "deadlocks": 0,
+        "noncomplete_sccs": 14,
+        "host_runtime_ms": 102.0
+      },
+      {
+        "age_max": 3,
+        "reachable_states": 594,
+        "transitions_checked": 61040,
+        "violating_transitions": 0,
+        "deadlocks": 0,
+        "noncomplete_sccs": 14,
+        "host_runtime_ms": 104.5
+      },
+      {
+        "age_max": 4,
+        "reachable_states": 720,
+        "transitions_checked": 72584,
+        "violating_transitions": 0,
+        "deadlocks": 0,
+        "noncomplete_sccs": 14,
+        "host_runtime_ms": 134.3
+      },
+      {
+        "age_max": 5,
+        "reachable_states": 846,
+        "transitions_checked": 84128,
+        "violating_transitions": 0,
+        "deadlocks": 0,
+        "noncomplete_sccs": 14,
+        "host_runtime_ms": 149.2
+      }
+    ],
+    "note": "Measured on host development workstation CPU, NOT on Raspberry Pi hardware."
+  },
+  "study_6_static_contract_audit": {
+    "ball_position_three_contracts": {
+      "host_tracker_metric_fwd_lat_dist": true,
+      "edge_detector_dist_px_deg": true,
+      "legacy_brain_px_px_radius": true
+    },
+    "bearing_sign_inversion": {
+      "edge_ai_cx_minus_half": true,
+      "host_hsv_half_minus_cx": true
+    },
+    "web_teleop_unit_race": {
+      "ros_cb_writes_msg_y_meters": true,
+      "tcp_bridge_writes_data_y_pixels": false,
+      "tcp_bridge_converts_polar_to_meters": true,
+      "tcp_bridge_guards_with_ros2_fresh": true,
+      "status": "fixed_in_current_head"
+    },
+    "scan_bin_mismatch": {
+      "raw_publisher_720_bins": true,
+      "edge_detector_slices_360": true
+    },
+    "chaser_lidar_no_expiry": {
+      "stores_lidar_min_dist": true,
+      "has_scan_timestamp": false
+    },
+    "packaging_omissions": {
+      "nav_setup_installs_chaser": false,
+      "vis_pkg_declares_visualization_msgs": false
+    },
+    "detector_thread_config_source": 2
+  },
+  "evidence_boundary": "Zero fabricated hardware data. All values are mathematically derived from repository source constants, AST/static checks, or measured on the host development CPU (explicitly distinguished from Raspberry Pi hardware)."
+}

@@ -1,0 +1,8 @@
+mutation,label,reachable_states,transitions_checked,violating_transitions,violated_invariants,shortest_counterexample_steps,min_complete_depth,deadlock_states,nontrivial_noncomplete_sccs
+fixed,Fixed coordinator + PWM gateway + watchdog,594,61040,0,,,9,0,14
+M1_stop_as_stopped,Treats stop_base command as immediate base rest,738,78128,1696,S1;S4,4,9,0,19
+M2_legacy_mixed_zero_drop,Legacy SET: drops mixed-zero stop/pivot while moving,600,60368,2208,S5,3,9,0,14
+M3_no_watchdog,No command-age watchdog on stalled TCP/serial link,612,55472,3840,S2;S5,2,9,0,14
+M4_retained_scan_no_expiry,Retains last valid scan indefinitely (no age expiry),624,65920,528,S2,3,9,0,14
+M5_off_by_one_freshness,Checks scan_age <= 2 instead of <= 1 (1 stale tick),624,65976,264,S2,3,9,0,14
+M6_bypass_auth_grasp,Allows approach/grasp without target authorization,529,54288,512,S3,2,9,0,13
