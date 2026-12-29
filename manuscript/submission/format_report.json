@@ -1,9 +1,9 @@
 {
   "scope": "Local format checks only. Not IEEE PDF eXpress certification, similarity checking, authorship approval, or venue-policy approval.",
   "pdf": "HazBot_IEEE_Anonymous.pdf",
-  "bytes": 565923,
+  "bytes": 565636,
   "pages": 6,
-  "sha256": "facc5e591fdb40a3168790f809189655a7f0a76f789a676024ba61d2689747dd",
+  "sha256": "adbe6abad52e84530074303bddb4f11247f5b3afe14c4038c0a04fbdb02eacba",
   "checks": [
     {
       "check": "maximum_six_pages",
@@ -13,7 +13,7 @@
     {
       "check": "maximum_three_MB",
       "passed": true,
-      "detail": "565923 bytes"
+      "detail": "565636 bytes"
     },
     {
       "check": "A4_all_pages",
@@ -67,7 +67,7 @@
     },
     {
       "check": "LLM_acknowledgment_present",
-      "passed": true,
+      "passed": false,
       "detail": "LLM assistance disclosed in Acknowledgment"
     },
     {
@@ -111,7 +111,7 @@
       "detail": "14 cited keys; missing []"
     }
   ],
-  "all_mechanical_checks_pass": true,
+  "all_mechanical_checks_pass": false,
   "pending_author_decisions": [
     "Confirm LLM acknowledgment wording accurately reflects actual workflow and review ICEEICT 2027 LLM disclosure policy before CMT submission.",
     "Keep Anonymous Authors for Jan 1 Phase 1 review; fill in author block after final acceptance confirmation (Phase 2).",
