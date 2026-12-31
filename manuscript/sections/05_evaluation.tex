@@ -1,13 +1,13 @@
 \section{Results}
 \subsection{Wheel and Arm Gateway Verification}
 \label{sec:results_gw}
-Table~\ref{tab:gateway} and Fig.~\ref{fig:verification_results}(a) compare the legacy \code{SET:} branch against the fixed translator across all 261,121 pairs in $[-255,255]^2$. Legacy emits only 6 distinct tokens, collapsing speed magnitudes on 99.61\% of pairs and silently dropping all 1,020 mixed-zero trims required for pivot turns and single-wheel braking corrections. The fixed gateway preserves every pair exactly (326/326 Python checks, 2,255/2,255 arm mappings) and passes verbatim \code{g++ -Wall -Wextra -Werror} firmware testing (zero warnings; watchdog trips between 750 and 751\,ms). Worst-case 12-byte \code{M:-255,-255\textbackslash n} requires 12.5\,ms on the wire at 9600\,baud (80.0\,Hz ceiling, providing 4--8$\times$ headroom over 10--20\,Hz control loops vs.\ 1.04\,ms legacy); translation averages 1.28\,$\mu$s/call on the host workstation.
+Table~\ref{tab:gateway} and Fig.~\ref{fig:verification_results}(a) compare the old \code{SET:} branch with the patched translator over all 261,121 pairs in $[-255,255]^2$. Legacy code emits only 6 distinct outputs, stripping speed values from 99.61\% of pairs and silently dropping all 1,020 mixed-zero trims needed for pivot turns and single-wheel braking. The patched gateway keeps every pair intact (326/326 Python checks, 2,255/2,255 arm mappings) and builds cleanly under \code{g++ -Wall -Wextra -Werror} with zero warnings; the watchdog cuts output between 750 and 751\,ms. At 9600\,baud, the longest 12-byte frame (\code{M:-255,-255\textbackslash n}) takes 12.5\,ms on the wire (an 80.0\,Hz ceiling, or 4--8$\times$ headroom over 10--20\,Hz control loops, vs.\ 1.04\,ms legacy). Host translation averages 1.28\,$\mu$s per call.
 
 \begin{table}[t]
 \caption{Gateway and Firmware Verification: Legacy vs.\ Fixed}
 \label{tab:gateway}
 \centering\scriptsize
-\renewcommand{\arraystretch}{0.80}
+\renewcommand{\arraystretch}{0.74}
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xrr@{}}
 \toprule
@@ -28,45 +28,45 @@ Arm angle mapper ($5\times451$ cases) & 2,255/2,255 & 2,255/2,255 \\
 \end{tabularx}
 \end{table}
 
-\begin{table*}[t]
-\caption{Closed-Loop Product-Automaton Verification and Fault-Mutation Analysis}
+\begin{table}[t]
+\caption{Closed-Loop Product-Automaton Verification and Fault Mutations}
 \label{tab:temporal}
 \centering\scriptsize
-\renewcommand{\arraystretch}{0.83}
-\setlength{\tabcolsep}{6pt}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrrrcl@{}}
+\renewcommand{\arraystretch}{0.78}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xrrrrrcl@{}}
 \toprule
-Model / Injected Fault & States & Trans. & Viol. & Deadl. & SCCs* & $d_{\text{cex}}$ & Invariants Violated \\
+Model / Fault & St. & Trans. & Viol. & Dl. & SCC* & $d$ & Inv. \\
 \midrule
-Fixed baseline (PWM gateway + watchdog) & 594 & 61,040 & 0 & 0 & 14 & --- & --- \\
-M1: Treats \code{stop\_base} as immediate rest & 738 & 78,128 & 1,696 & 0 & 19 & 4 & S1, S4 \\
-M2: Legacy mixed-zero drop (link UP) & 600 & 60,368 & 2,208 & 0 & 14 & 3 & S5 \\
-M3: Missing watchdog on link \code{DROP} & 612 & 55,472 & 3,840 & 0 & 14 & 2 & S2, S5 \\
-M4: Retained scan (no age expiry) & 624 & 65,920 & 528 & 0 & 14 & 3 & S2 \\
-M5: Off-by-one scan age ($s_a \le 2$) & 624 & 65,976 & 264 & 0 & 14 & 3 & S2 \\
-M6: Target authorization bypassed & 529 & 54,288 & 512 & 0 & 13 & 2 & S3 \\
+Fixed baseline & 594 & 61,040 & 0 & 0 & 14 & --- & --- \\
+M1: \code{stop\_base}=rest & 738 & 78,128 & 1,696 & 0 & 19 & 4 & S1,S4 \\
+M2: Mixed-zero drop & 600 & 60,368 & 2,208 & 0 & 14 & 3 & S5 \\
+M3: No link wdog & 612 & 55,472 & 3,840 & 0 & 14 & 2 & S2,S5 \\
+M4: Retained scan & 624 & 65,920 & 528 & 0 & 14 & 3 & S2 \\
+M5: Age $s_a\le 2$ & 624 & 65,976 & 264 & 0 & 14 & 3 & S2 \\
+M6: Auth.\ bypassed & 529 & 54,288 & 512 & 0 & 13 & 2 & S3 \\
 \bottomrule
 \end{tabularx}
 \par\smallskip\raggedright
-*Nontrivial non-\code{COMPLETE} SCCs (persistent-fault \code{HOLD} livelock cycles). \code{COMPLETE} is reachable at depth~9 in all models. $d_{\text{cex}}$: shortest counterexample prefix length (steps). Counts report reachable transitions in the discrete product automaton.
-\end{table*}
+*Nontrivial non-\code{COMPLETE} \code{HOLD} livelock SCCs. \code{COMPLETE} reachable at depth~9 in all models. Dl.: deadlocks; $d$: shortest counterexample steps; wdog: watchdog.
+\end{table}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{hazbot_verification_results.pdf}
-\caption{Offline verification summary generated directly from reproducible JSON artifacts. (a)~Legacy versus fixed wheel gateway across all 261,121 input pairs in $[-255,255]^2$, eliminating magnitude truncation and 1,020 silent mixed-zero drops. (b)~Closed-loop product-automaton verification comparing the fixed model (0 violations, 61,040 transitions, 0 deadlocks) against six repository-grounded fault mutations (M1--M6), annotated with violated invariants and shortest counterexample step depth $d$.}
+\caption{Offline verification summary from reproducible JSON logs. (a)~Legacy vs.\ fixed wheel gateway across all 261,121 input pairs in $[-255,255]^2$, removing magnitude loss and 1,020 mixed-zero drops. (b)~Product-automaton results comparing the fixed model (0 violations, 61,040 transitions, 0 deadlocks) against six fault mutations (M1--M6), annotated with violated invariants and shortest counterexample step depth $d$.}
 \label{fig:verification_results}
 \end{figure*}
 
 \subsection{Closed-Loop Model Checking and Fault Mutations}
 \label{sec:results_mc}
-Table~\ref{tab:temporal} and Fig.~\ref{fig:verification_results}(b) summarize the product-automaton results. The fixed model yields \textbf{0 violations} and \textbf{0 deadlocks} across 594 states and 61,040 transitions (\code{COMPLETE} at depth~9). Each mutation exposes a distinct failure in 2--4 steps: \textbf{M1} conflates \code{stop\_base} with rest, triggering premature \code{reach} while \code{STOPPING} (\textbf{S1}, \textbf{S4}, step~4); \textbf{M2} isolates mixed-zero drops on an \code{UP} link (\textbf{S5} only, 2,208); \textbf{M3} cascades link \code{DROP} without watchdog expiry into \textbf{S2}/\textbf{S5} (3,840, step~2); \textbf{M4} doubles off-by-one \textbf{M5} (528 vs.\ 264); and \textbf{M6} breaks \textbf{S3} only. Tarjan SCC flags 14 \code{HOLD} livelocks; scaling \code{AGE\_MAX} 1$\to$5 grows linearly (312$\to$846 states, 59.0$\to$149.2\,ms host CPU, 14 SCCs). The $28{,}672$-row table yields 0/480/128/288 violations (109/109).
+All model-checking runs are reported in Table~\ref{tab:temporal} and Fig.~\ref{fig:verification_results}(b). The fixed model has \textbf{0 violations} and \textbf{0 deadlocks} in 594 states and 61,040 transitions (\code{COMPLETE} at depth~9). Each mutation fails in 2--4 steps: \textbf{M1} sees \code{stop\_base} as instant rest and fires \code{reach} while \code{STOPPING} (\textbf{S1}, \textbf{S4}, step~4); \textbf{M2} drops mixed-zero holds on an \code{UP} link (\textbf{S5} only, 2,208); \textbf{M3} leaves a dropped link with no watchdog, hitting \textbf{S2}/\textbf{S5} (3,840, step~2); \textbf{M4} doubles off-by-one \textbf{M5} (528 vs.\ 264); \textbf{M6} violates \textbf{S3} alone. Tarjan SCC finds 14 \code{HOLD} livelocks. Raising \code{AGE\_MAX} from 1 to 5 grows linearly (312$\to$846 states, 59.0$\to$149.2\,ms host CPU, 14 SCCs). The initial $28{,}672$-row table logs 0 (full), 480 (no interlock), 128 (no auth.), and 288 (no scan age) violations (109/109 checks).
 
 \subsection{Subsystem Envelopes, Sensor Limits, and Endurance}
 \label{sec:results_limits}
-Figure~\ref{fig:analytics} and Table~\ref{tab:kinematics} synthesize the URDF, sensor, UART, and datasheet limits. Across 68,921 poses, wrist height spans $[-0.0316,0.3549]$\,m (2,747 below ground, 3.99\%; Fig.~\ref{fig:workspace}; FK delta $6.8\times10^{-17}$\,m). Exact IK caps tennis-ball-height ($z=33.5$\,mm) reach at 0.2589\,m---\textbf{9.10\%} of the $[0.255,0.285]\!\times\![-0.035,0.035]$\,m corridor (15.33\% cricket; 0\% ground)---so all three stop thresholds (0.270, 0.305, 0.350\,m) rely on the $+0.085$\,m jaw extension.
+Figure~\ref{fig:analytics} and Table~\ref{tab:kinematics} pull together the URDF, sensor, UART, and datasheet bounds. Over 68,921 poses, wrist height spans $[-0.0316,0.3549]$\,m (2,747 below ground, 3.99\%; Fig.~\ref{fig:workspace}; FK delta $6.8\times10^{-17}$\,m). Exact IK caps reach at tennis-ball height ($z=33.5$\,mm) at 0.2589\,m, covering only \textbf{9.10\%} of the $[0.255,0.285]\!\times\![-0.035,0.035]$\,m corridor (15.33\% cricket; 0\% ground). All three stop thresholds (0.270, 0.305, 0.350\,m) therefore depend on the $+0.085$\,m jaw extension.
 
-Using~(\ref{eq:limits}), $\pm1$\,px pinhole jitter exceeds the 15\,mm corridor half-width past $r^*=0.732$\,m ($\pm2$\,px: 0.517\,m), and host $\pm0.12$\,rad LiDAR clutter exceeds 50\% past 0.558\,m (edge $\pm2^\circ$: 1.919\,m; Fig.~\ref{fig:analytics}b), favoring inward corridor shifts and LiDAR/depth handoff inside 0.7\,m. On the 2.41\,kg base, L293D's 2.6\,V drop ($3\!\times\!4$\,V$\to$9.4\,V) caps 20:1--100:1 speeds at 0.130--0.731\,m/s (80\%--90\% margin; $\approx$1.2\,A stall = \textbf{2.0$\times$} cont.\ limit); ideal 15\,cm watchdog stopping ($a=1$\,m/s$^2$) caps speed at 0.176\,m/s. The 2,000\,mAh Pi~3B/X4 bank (7.4\,Wh, 5.0\,W, 3.7\,V rating) limits endurance to 1.18--1.33\,h (Fig.~\ref{fig:analytics}c), under 18\% of the arm bank (7.40--8.33\,h).
+From~(\ref{eq:limits}), $\pm1$\,px pinhole jitter exceeds 15\,mm beyond $r^*=0.732$\,m ($\pm2$\,px: 0.517\,m). Host $\pm0.12$\,rad LiDAR clutter passes 50\% beyond 0.558\,m (edge $\pm2^\circ$: 1.919\,m; Fig.~\ref{fig:analytics}(b)), favoring an inward shift and depth handoff inside 0.7\,m. On the 2.41\,kg base, L293D's 2.6\,V drop ($3\!\times\!4$\,V$\to$9.4\,V) caps typical JGA25-370 (20:1--100:1) speeds at 0.130--0.731\,m/s (80\%--90\%; $\approx$1.2\,A stall = \textbf{2.0$\times$} cont.); a 15\,cm ideal stop ($a=1$\,m/s$^2$) caps speed at 0.176\,m/s. The 2\,Ah Pi~3B/X4 bank (7.4\,Wh, 5\,W, 3.7\,V) gives 1.18--1.33\,h (16.0\% of the 7.40--8.33\,h arm bank); an assumed 2\,Ah 12\,V wheel pack gives 1.33\,h at 1.20\,A (80\%; Fig.~\ref{fig:analytics}(c): 2--2.6\,Ah).
 
 \begin{figure*}[t]
 \centering
@@ -79,7 +79,7 @@ Using~(\ref{eq:limits}), $\pm1$\,px pinhole jitter exceeds the 15\,mm corridor h
 \caption{Subsystem Limits, Datasheet Bounds, and Benchmark Status}
 \label{tab:kinematics}
 \centering\scriptsize
-\renewcommand{\arraystretch}{0.80}
+\renewcommand{\arraystretch}{0.74}
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedleft\arraybackslash}p{2.95cm}@{}}
 \toprule
@@ -96,9 +96,9 @@ Endurance: Pi / Wheels / Arm* & 1.18 / 1.33 / 7.40\,h (80\%) \\
 \midrule
 Map (\code{test\_first\_map.pgm}) & 82$\times$83; 2.1/22.8/75.0\% \\
 External dataset / HUD ($n$=4$^\dagger$) & 11,718 imgs / 0.2--1.1\,FPS \\
-Hardware targets: trials, mAP, RPM, GT & CI, s, AP, RPM, cm \\
+Hardware targets: trials, mAP, RPM, GT & 95\% CI, s, mAP, RPM, cm \\
 \bottomrule
 \end{tabularx}
 \par\smallskip\raggedright
-*Estimated from datasheets at 80\%--90\% margin (3.7\,V cell rating). $^\dagger$See Table~\ref{tab:dataset_hud}.
+*80\%--90\% datasheet est.\ (3.7\,V; wheels: 2\,Ah @ 1.2\,A). $^\dagger$Table~\ref{tab:dataset_hud}.
 \end{table}

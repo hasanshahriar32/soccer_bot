@@ -1,0 +1,127 @@
+{
+  "figure_stem": "hazbot_arm_photo",
+  "source_size_px": [
+    1280,
+    720
+  ],
+  "crop_box_px": [
+    10,
+    224,
+    556,
+    546
+  ],
+  "output_size_px": [
+    546,
+    322
+  ],
+  "dimensions_in": [
+    3.42,
+    2.0169
+  ],
+  "pdf_bytes": 345365,
+  "annotations": [
+    {
+      "id": 1,
+      "title": "GEARED GRIPPER",
+      "detail": "Two opposing jaws and spur gears",
+      "anchor": [
+        72,
+        268
+      ],
+      "marker": [
+        42,
+        184
+      ],
+      "color": "#ac5c52"
+    },
+    {
+      "id": 2,
+      "title": "GRIPPER SERVO",
+      "detail": "Wrist bracket and gripper servo body",
+      "anchor": [
+        170,
+        208
+      ],
+      "marker": [
+        112,
+        130
+      ],
+      "color": "#ac5c52"
+    },
+    {
+      "id": 3,
+      "title": "FOREARM LINKAGE",
+      "detail": "Paired wooden links and elbow pivot",
+      "anchor": [
+        222,
+        128
+      ],
+      "marker": [
+        168,
+        56
+      ],
+      "color": "#ac5c52"
+    },
+    {
+      "id": 4,
+      "title": "UPPER PARALLEL LINK",
+      "detail": "Top wooden four-bar boom link",
+      "anchor": [
+        365,
+        32
+      ],
+      "marker": [
+        342,
+        86
+      ],
+      "color": "#ac5c52"
+    },
+    {
+      "id": 5,
+      "title": "UPPER-LINK SERVO",
+      "detail": "Blue servo driving top parallel link",
+      "anchor": [
+        428,
+        108
+      ],
+      "marker": [
+        454,
+        24
+      ],
+      "color": "#ac5c52"
+    },
+    {
+      "id": 6,
+      "title": "BOOM SERVO",
+      "detail": "Lower servo inside wooden arm turret",
+      "anchor": [
+        450,
+        221
+      ],
+      "marker": [
+        362,
+        222
+      ],
+      "color": "#ac5c52"
+    },
+    {
+      "id": 7,
+      "title": "SWIVEL BASE MOUNT",
+      "detail": "Wooden turntable deck on chassis",
+      "anchor": [
+        395,
+        281
+      ],
+      "marker": [
+        318,
+        280
+      ],
+      "color": "#ac5c52"
+    }
+  ],
+  "sha256": {
+    "svg": "c0a3312eb011a49b46ebbd9748a0e1da2dc33b5bbf8226063eab19f315788a5f",
+    "pdf": "04ce232a9609606183554886ca6c7d6a37df547537d03fdfcf736940027e757d",
+    "png": "ba2ab3dd1f0cb24b5627042adcac8f61ba5b2ec33a39dd685221a87c976b7fe5"
+  }
+}

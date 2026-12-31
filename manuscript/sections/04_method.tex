@@ -1,31 +1,31 @@
 \section{Coordination, Remediation, and Verification Method}
 \subsection{Seven-Phase Reference Mission}
-Figure~\ref{fig:mission} defines seven phases: \code{SEARCH}, \code{APPROACH}, \code{DOCK}, \code{GRASP}, \code{CARRY}, \code{PLACE}, and \code{COMPLETE}. Let $T$ denote a fresh, authorized target; $S$ a fresh, usable scan; $C$ a clear route; $A$ a stowed arm; and $B$ a confirmed stopped base. Core handoff contracts are:
+Figure~\ref{fig:mission} breaks the task into seven phases: \code{SEARCH}, \code{APPROACH}, \code{DOCK}, \code{GRASP}, \code{CARRY}, \code{PLACE}, and \code{COMPLETE}. Let $T$ mark a fresh, authorized target; $S$ a fresh, usable scan; $C$ a clear route; $A$ a stowed arm; and $B$ a confirmed stopped base. The core interlocks are:
 \begin{align}
 \text{base motion} &\Rightarrow S \land C \land A, \label{eq:baseguard}\\
 \text{target approach} &\Rightarrow T, \qquad \text{arm motion} \Rightarrow B. \label{eq:armguard}
 \end{align}
-Reach and closure further require $T$ and wrist reachability; transport requires confirmed grip; release requires drop-zone arrival and confirmed grip. Unmet guards emit \code{HOLD} without advancing phase. Issuing \code{stop\_base} is distinct from observing $B$: braking takes nonzero time, and \code{HOLD} actively transmits a stop command rather than dropping frames.
+Reaching and closing also require $T$ and wrist reachability; transport requires a confirmed grip; release requires drop-zone arrival and a confirmed grip. When a guard fails, the coordinator stays in its phase and sends \code{HOLD}. Sending \code{stop\_base} is not the same as seeing $B$: braking takes finite time, and \code{HOLD} actively transmits a stop command rather than dropping frames.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{hazbot_mission.pdf}
-\caption{Seven-phase reference retrieval mission specifying handoff evidence between mobility and manipulation. Failed prerequisites retain the current phase and emit \code{HOLD}.}
+\caption{Seven-phase reference retrieval mission showing mobility--manipulation handoff guards. When a prerequisite fails, the phase stays put and outputs \code{HOLD}.}
 \label{fig:mission}
 \end{figure*}
 
 \subsection{Wheel-Gateway Remediation and Verification}
 \label{sec:method_gw}
-We patched \code{motor\_server.py} and \code{soccer\_bot\_motor\_driver.ino} to eliminate the legacy sign-only \code{SET:} translation:
+We updated \code{motor\_server.py} and \code{soccer\_bot\_motor\_driver.ino} to remove the old sign-only \code{SET:} mapping:
 \begin{itemize}\raggedright\setlength{\itemsep}{0.5pt}\setlength{\topsep}{1.5pt}
-\item \textbf{Signed PWM framing:} \code{translate\_wheel\_command()} parses \code{SET:l,r} and \code{L:l R:r}, clamps each channel to $[-255,255]$, and emits \code{M:<l>,<r>\textbackslash n} (e.g., \code{SET:0,150}$\to$\code{M:0,150\textbackslash n}, \code{SET:300,-99}$\to$\code{M:255,-99\textbackslash n}, \code{SET:0,0}$\to$\code{S}), preserving \code{F/B/L/R/S} and presets \code{1}--\code{5}.
-\item \textbf{Strict per-channel firmware:} \code{parseMotorFrame()} invokes \code{parseStrictInt()} (rejecting partial tokens such as \code{M:12abc,50} and overflow frames with safe stop), drives \code{IN1/IN2/ENA} and \code{IN3/IN4/ENB} independently, and halts zero channels cleanly.
-\item \textbf{Fail-safe stop and watchdog:} Stops (\code{S}, \code{M:0,0}) bypass deduplication so a repeated hold is always sent on the wire. Both host thread and firmware enforce a 0.75\,s command-age watchdog (exceeding 0.18--0.45\,s approach pulses).
+\item \textbf{Signed PWM framing:} \code{translate\_wheel\_command()} reads \code{SET:l,r} and \code{L:l R:r}, clamps each wheel to $[-255,255]$, and writes \code{M:<l>,<r>\textbackslash n} (e.g., \code{SET:0,150}$\to$\code{M:0,150\textbackslash n}, \code{SET:300,-99}$\to$\code{M:255,-99\textbackslash n}, \code{SET:0,0}$\to$\code{S}), while keeping \code{F/B/L/R/S} and presets \code{1}--\code{5}.
+\item \textbf{Strict per-channel firmware:} \code{parseMotorFrame()} calls \code{parseStrictInt()} to reject partial tokens (like \code{M:12abc,50}) and overflows with a safe stop. It drives \code{IN1/IN2/ENA} and \code{IN3/IN4/ENB} separately and halts zero channels cleanly.
+\item \textbf{Fail-safe stop and watchdog:} Stops (\code{S}, \code{M:0,0}) bypass deduplication so repeated holds always reach the wire. Both host thread and firmware run a 0.75\,s command-age watchdog, longer than 0.18--0.45\,s approach pulses.
 \end{itemize}
-An AST-isolated Python harness compares legacy \code{SET:} (commit \code{63e4a6e}) against the fixed translator over all $511^2=261{,}121$ pairs, 7 clamp/parity, 11 malformed, 10 legacy, 8 firmware-static, and $5\times451=2{,}255$ arm cases. A C++ harness (\code{test\_motor\_firmware\_host.cpp}) compiles the verbatim \code{.ino} under \code{g++ -std=c++17 -Wall -Wextra -Werror} with pin/\code{Serial}/\code{millis} mocks to exercise byte-by-byte \code{loop()} parsing, H-bridge pins, overflow stops, presets, and watchdog expiry (host-side verification prior to AVR flashing and dynamometer testing).
+An AST-isolated Python harness tests the old \code{SET:} code (commit \code{63e4a6e}) against the patch over all $511^2=261{,}121$ pairs, 7 clamp/parity, 11 malformed, 10 legacy, 8 firmware-static, and $5\times451=2{,}255$ arm cases. A C++ harness (\code{test\_motor\_firmware\_host.cpp}) compiles the unmodified \code{.ino} with \code{g++ -std=c++17 -Wall -Wextra -Werror} and mocked pin/\code{Serial}/\code{millis} calls to check byte-by-byte \code{loop()} parsing, H-bridge pins, overflow stops, presets, and watchdog expiry before AVR flashing and dynamometer tests.
 
 \subsection{Closed-Loop Product-Automaton Model Checking}
-Beyond static lookup tables~\cite{luckcuck2019formal,baier2008principles}, each product state $(p,b,a,g,s_a,t_a,c,\sigma)$ couples phase $p$ to a nondeterministic plant and link abstraction: delayed braking $b\in\{\text{STOPPED},\text{STOPPING},\text{MOVING}\}$ (a stop transitions to $\{\text{STOPPING},\text{STOPPED}\}$), arm transit $a\in\{\text{STOWED},\text{MOVING},\text{DEPLOYED}\}$, causal grip $g\in\{\text{FREE},\text{HELD},\text{RELEASED}\}$, age buckets $s_a\in\{0..3\}$, $t_a\in\{0..2\}$ (fresh iff $\le1$; updating to $\{0,\min(A_{\max},\text{age}+1)\}$), serial link $c\in\{\text{UP},\text{DROP}\}$, and pending-stop flag $\sigma$. Over every BFS-reachable transition $(s,\alpha,o,s')$, an independent monitor checks five global safety invariants ($\mathbf{G}\,\phi$):
+Static lookup tables cannot capture timing and link failures~\cite{luckcuck2019formal,baier2008principles}. Instead, every product state $(p,b,a,g,s_a,t_a,c,\sigma)$ pairs phase $p$ with a nondeterministic plant and link model: delayed braking $b\in\{\text{STOPPED},\text{STOPPING},\text{MOVING}\}$ (a stop moves to $\{\text{STOPPING},\text{STOPPED}\}$), arm transit $a\in\{\text{STOWED},\text{MOVING},\text{DEPLOYED}\}$, causal grip $g\in\{\text{FREE},\text{HELD},\text{RELEASED}\}$, age buckets $s_a\in\{0..3\}$ and $t_a\in\{0..2\}$ (fresh iff $\le1$; advancing to $\{0,\min(A_{\max},\text{age}+1)\}$), serial link $c\in\{\text{UP},\text{DROP}\}$, and pending-stop flag $\sigma$. For each BFS-reachable transition $(s,\alpha,o,s')$, an individual monitor checks five safety invariants ($\mathbf{G}\,\phi$):
 {\footnotesize\begin{align}
 \text{S1:}\;& (\alpha\!\in\!\mathcal{A}\!\Rightarrow\! b\!=\!\text{ST})\land\neg(b\!\neq\!\text{ST}\!\land\! a'\!=\!\text{MV})\land(b'\!=\!\text{MV}\!\Rightarrow\! a'\!=\!\text{SW}),\notag\\
 \text{S2:}\;& (\alpha\!\in\!\mathcal{D}\!\Rightarrow\! s_a\!\le\!1\!\land\! u_s\!\land\! c_r)\land(c\!=\!\text{DRP}\!\land\! b\!=\!\text{MV}\!\Rightarrow\! b'\!\neq\!\text{MV}),\notag\\
@@ -33,7 +33,7 @@ Beyond static lookup tables~\cite{luckcuck2019formal,baier2008principles}, each 
 \text{S4:}\;& (\alpha\!=\!\text{open}\!\Rightarrow\!\text{drop}\!\land\! g\!=\!\text{HLD}\!\land\! b\!=\!\text{ST})\land(\alpha\!=\!\text{trns}\!\Rightarrow\! g\!=\!\text{HLD}),\notag\\
 \text{S5:}\;& (\alpha\!\in\!\{\text{hold,stop}\}\!\land\! b\!=\!\text{MV})\!\Rightarrow\! b'\!\neq\!\text{MV}.\label{eq:s5}
 \end{align}}
-Here $\text{ST}$, $\text{MV}$, $\text{SW}$, $\text{HLD}$, $\text{DRP}$ denote \code{STOPPED}, \code{MOVING}, \code{STOWED}, \code{HELD}, \code{DROP}; $\mathcal{A}$/$\mathcal{D}$ arm/drive actions (S4 covers custody/stopped release; controller and S2 enforce scan freshness). Tarjan SCC analysis checks deadlock freedom, \code{COMPLETE} reachability, and livelocks. Six repository-grounded faults are injected: \textbf{M1}~(treating \code{stop\_base} as immediate rest), \textbf{M2}~(legacy mixed-zero \code{hold} drop while $c=\text{UP}$), \textbf{M3}~(missing watchdog when $c=\text{DROP}$), \textbf{M4}~(retained scan, no expiry), \textbf{M5}~(off-by-one $s_a\le2$), and \textbf{M6}~(target authorization bypassed).
+$\text{ST}$, $\text{MV}$, $\text{SW}$, $\text{HLD}$, and $\text{DRP}$ represent \code{STOPPED}, \code{MOVING}, \code{STOWED}, \code{HELD}, and \code{DROP}; $\mathcal{A}$ and $\mathcal{D}$ are arm and drive actions (S4 checks custody and stopped release; the controller and S2 enforce scan freshness). Tarjan SCC checks verify deadlock freedom, \code{COMPLETE} reachability, and livelocks. We inject six faults from the repo: \textbf{M1}~(\code{stop\_base} as immediate rest), \textbf{M2}~(legacy mixed-zero \code{hold} drop when $c=\text{UP}$), \textbf{M3}~(no watchdog when $c=\text{DROP}$), \textbf{M4}~(retained scan, no age expiry), \textbf{M5}~(off-by-one $s_a\le2$), and \textbf{M6}~(target authorization bypassed).
 
 \subsection{Kinematics, Perception, and Stopping Models}
 From \code{robot.urdf}, the shoulder sits at $(0.100,0,0.155)$\,m in \code{base\_link} with $L_1=L_2=0.100$\,m (Fig.~\ref{fig:workspace}). For $(q_b,q_s,q_e)$, the fixed-wrist origin is:
@@ -42,16 +42,17 @@ r &= L_1\sin q_s + L_2\cos(q_s+q_e), \notag\\
 x &= 0.100 + r\cos q_b, \quad y = r\sin q_b, \notag\\
 z &= 0.155 + L_1\cos q_s - L_2\sin(q_s+q_e). \label{eq:fk}
 \end{align}
-We sample $41^3=68{,}921$ poses across $q_b\in[-1.57,1.57]$, $q_s\in[-0.5,2.62]$, $q_e\in[-1.57,2.62]$\,rad and verify~(\ref{eq:fk}) on 1,000 random (seed \code{20261021}) and 13 boundary poses. First-order pinhole depth sensitivity ($\Delta w$ jitter, $D=0.067$\,m tennis ball, $f=532.6$\,px) and watchdog stopping distance ($\tau_u=12.5$\,ms, $\tau_w=0.75$\,s, decel.\ $a$) follow:
+We sample $41^3=68{,}921$ poses across $q_b\in[-1.57,1.57]$, $q_s\in[-0.5,2.62]$, $q_e\in[-1.57,2.62]$\,rad and check~(\ref{eq:fk}) on 1,000 random (seed \code{20261021}) and 13 boundary poses. The first-order pinhole depth sensitivity ($\Delta w$ jitter, $D=0.067$\,m tennis ball, $f=532.6$\,px) and the watchdog stopping distance ($\tau_u=12.5$\,ms, $\tau_w=0.75$\,s, decel.\ $a$) are:
 \begin{equation}
 \Delta r \approx \frac{r^2\Delta w}{f D}, \qquad
 d_{\text{stop}} = v(\tau_u+\tau_w) + \frac{v^2}{2a}. \label{eq:limits}
 \end{equation}
-LiDAR cone clutter share is computed from ball angular subtense as $\beta_{\text{bg}}(r)=\max(0,\,1-\arctan(D/(2r))/\theta_c)$ for cone half-angle $\theta_c\in\{0.12\,\text{rad},\,2^\circ\}$.
+Cone clutter share for LiDAR from ball angular subtense is given by $\beta_{\text{bg}}(r)=\max(0,\,1-\arctan(D/(2r))/\theta_c)$ with cone half-angle $\theta_c\in\{0.12\,\text{rad},\,2^\circ\}$.
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{hazbot_arm_geometry.pdf}
-\caption{Source-derived arm geometry at zero joint angles with fixed wrist origin. The inset shows 1,681 zero-yaw wrist poses, the 0.200\,m link-sum bound, and 67 below-ground samples ($z<0$). Positions reference the URDF fixed wrist origin.}
+\includegraphics[height=2.22in]{hazbot_arm_geometry.pdf}\hfill
+\includegraphics[height=2.22in]{hazbot_arm_photo.pdf}
+\caption{HazBot manipulator model and hardware close-up. \emph{Left:} Source-derived arm geometry at zero joint angles from the URDF fixed wrist origin; inset plots 1,681 zero-yaw poses, the 0.200\,m link-sum bound, and 67 below-ground samples ($z<0$). \emph{Right:} Cropped arm close-up: 1,~geared two-jaw gripper; 2,~gripper servo; 3,~forearm linkage and elbow pivot; 4,~upper parallel link; 5,~upper-link servo; 6,~boom servo; 7,~swivel base mount.}
 \label{fig:workspace}
-\end{figure}
+\end{figure*}

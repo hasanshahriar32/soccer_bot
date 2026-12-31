@@ -1,10 +1,10 @@
 \section{Discussion and Future Research Directions}
-Explicit interface contracts and watchdog enforcement eliminate 1,020 dropped commands and catch M1--M6 in 2--4 steps; \code{scripts/run\_hazbot\_trial\_logger.py} supports hardware benchmarking (trials, mAP, RPM, SLAM closure). Four frontiers address Sections~III--V bottlenecks:
+Clear interface contracts and the 0.75\,s watchdog remove 1,020 dropped pairs, while the model checker catches M1--M6 in 2--4 steps. Once hardware is prepared, \code{run\_hazbot\_trial\_logger.py} logs trials, mAP, RPM, and SLAM closure. Four areas stand out from Sections~III--V:
 
-\textbf{Probabilistic and hybrid verification.} DTMC/CTMC model checking and hybrid automata---capturing Wi-Fi loss, tire slip, and voltage sag---can estimate physical failure probabilities~\cite{luckcuck2019formal,baier2008principles}.
+\textbf{Probabilistic and hybrid checks.} Replacing the discrete plant with DTMC/CTMC or hybrid automata models lets us fold in Wi-Fi loss, tire slip, and voltage sag to estimate physical failure rates~\cite{luckcuck2019formal,baier2008principles}.
 
-\textbf{Closed-loop runtime assurance.} The 14 \code{HOLD} livelocks motivate live ROS~2 monitors~\cite{ferrando2020rosmonitoring,saadat2024rosmonitoring2} plus a Safety Simplex arbiter enforcing watchdog cutoffs and bounded retry/abort.
+\textbf{Runtime assurance.} Because 14 persistent \code{HOLD} livelocks remain, live ROS~2 monitors~\cite{ferrando2020rosmonitoring,saadat2024rosmonitoring2} can be paired with a Safety Simplex arbiter to enforce watchdog cutoffs and bounded retry or abort logic.
 
-\textbf{Calibrated perception and hazard sensing.} Pinhole error past $r^*=0.732$\,m (Fig.~\ref{fig:analytics}b) and 9.10\% corridor reach (Fig.~\ref{fig:analytics}a) motivate RGB-D/stereo depth, visual-servoing docking, force-regulated grasping, and radiation/gas/thermal fusion.
+\textbf{Perception and hazard sensing.} Pinhole error exceeds 15\,mm beyond $r^*=0.732$\,m (Fig.~\ref{fig:analytics}(b)), and wrist reach covers just 9.10\% of the pick corridor (Fig.~\ref{fig:analytics}(a)). RGB-D/stereo depth, visual-servoing docking, force-regulated grasping, and radiation/gas/thermal sensors address both limits.
 
-\textbf{Power--thermal resilience and SLAM.} Upgrading the 2.0$\times$ stall-limited L293D and 2\,Ah Pi~3B bank (1.18--1.33\,h, Fig.~\ref{fig:analytics}c), with brownout HIL tests and encoder--LiDAR factor-graph SLAM, enables field operation.
+\textbf{Power, drive, and SLAM.} Field runs need more headroom than the L293D (2.0$\times$ stall ratio) and the 2\,Ah Pi~3B bank (1.18--1.33\,h, Fig.~\ref{fig:analytics}(c)). Upgrading both, adding brownout HIL tests, and switching to encoder--LiDAR factor-graph SLAM are the practical next steps.

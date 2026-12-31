@@ -1,21 +1,21 @@
 \section{Introduction}
-Retrieving a suspect object from a hazardous area couples four functions: target detection, navigation to a docking pose, grasping/transport, and release confirmation. Modules can work individually yet fail at their boundaries when detections go stale, serial gateways drop stop frames or magnitudes, or navigation halts outside arm reach. Reliability therefore hinges on explicit contracts linking subsystem evidence to actuator commands.
+There are four jobs associated with picking up a suspect item in a hazardous area: spotting the target, driving to a docking pose, grasping and moving it, and confirming release. Each module can pass standalone tests on its own yet fail at the handoff. Detections expire, velocity values or stop frames are lost at serial bridges, and the base can stop just outside arm reach. To ensure dependable operation, clear contracts are needed between sensor evidence and actuator commands.
 
-Prior field robots such as Vega~\cite{bird2022vega} and UGV-CBRN~\cite{schwaiger2024ugvcbrn} highlight environment-specific engineering for nuclear decommissioning and CBRN response, while Stretch demonstrates compact coupling of base stability and arm reach~\cite{kemp2022stretch}. HazBot investigates an accessible 2.41\,kg Raspberry Pi~3B-centered architecture separating high-level laptop/coordination logic from dedicated embedded controllers for ranging, drive, and manipulation. A nonhazardous ball surrogate provides the task context; appearance recognition proposes candidates, while external task authority grants handling permission.
+Field systems like Vega~\cite{bird2022vega} and UGV-CBRN~\cite{schwaiger2024ugvcbrn} are designed around specific hardware for nuclear decommissioning and CBRN response, and Stretch~\cite{kemp2022stretch} pairs a narrow base with long vertical reach. HazBot takes a more affordable path with a 2.41\,kg platform built around a Raspberry Pi~3B. High-level planning and coordination stay on a laptop, separate from the LiDAR USB--UART bridge and the dedicated wheel and arm Arduino boards. We use a nonhazardous ball surrogate to exercise the pipeline; appearance detection only offers suggestions, and external task authority approves any grasp.
 
-This work presents the architecture specification, software/firmware defect remediation, and offline verification; physical retrieval trials, detector benchmarking, SLAM accuracy, and loaded wheel-rate tracking are left to future hardware evaluation. Our four contributions are:
+Here we cover the system specification, software and firmware fixes, and offline verification. Physical retrieval trials, detector benchmarking, SLAM accuracy, and loaded wheel-rate tracking remain future hardware work. Specifically, this paper contributes:
 \begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\topsep}{1pt}
-\item Documented four-subsystem architecture (Fig.~\ref{fig:architecture}), prototype strip (Fig.~\ref{fig:prototype}), and evaluation-status matrix (Table~\ref{tab:interfaces}) plus external dataset/HUD audit (Table~\ref{tab:dataset_hud}).
-\item Wheel-gateway fix (\code{M:<l>,<r>}, 0.75\,s watchdog) verified exhaustively in Python and host-compiled C++ firmware (Section~\ref{sec:results_gw}).
-\item Closed-loop product-automaton verifier with delayed braking, arm latency, causal grip, observation ages, link dropout, Tarjan SCC analysis, and six fault mutations (Section~\ref{sec:results_mc}).
-\item URDF kinematics, sensor/power envelopes (Section~\ref{sec:results_limits}), saved map coverage, and a standardized trial logger.
+\item A four-subsystem architecture (Fig.~\ref{fig:architecture}), prototype strip (Fig.~\ref{fig:prototype}), evaluation-status matrix (Table~\ref{tab:interfaces}), and audit of the external dataset and HUD frames (Table~\ref{tab:dataset_hud}).
+\item A wheel-gateway patch (\code{M:<l>,<r>}, 0.75\,s watchdog) checked exhaustively in Python and host-compiled C++ firmware (Section~\ref{sec:results_gw}).
+\item A closed-loop product-automaton verifier with delayed braking, arm latency, causal grip, observation ages, link dropout, Tarjan SCC checks, and six fault mutations (Section~\ref{sec:results_mc}).
+\item URDF kinematics, sensor and power limits (Section~\ref{sec:results_limits}), saved map coverage, and a standardized trial logger.
 \end{enumerate}
 
-The remainder of the paper covers related work (Section~II), architecture and integration audit (Section~III), coordination/verification methods (Section~IV), results (Section~V), research frontiers (Section~VI), and conclusions (Section~VII).
+Sections~II and~III review related work and audit the hardware and repo integration. Section~IV sets out the coordinator, gateway fix, and verification models; Section~V gives results; Section~VI notes follow-on research; and Section~VII concludes.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{hazbot_architecture.pdf}
-\caption{HazBot's four-subsystem architecture. The Raspberry Pi~3B streams CSI camera and LiDAR data to a laptop for SLAM, computation, and visualization (optional onboard TFLite script also supported) and drives separate Arduino controllers for the L293D wheel stage and servo arm. Solid paths denote physical interfaces; dashed paths denote software data flow.}
+\caption{HazBot's four-subsystem architecture. The Raspberry Pi~3B streams CSI camera and LiDAR data to a laptop for SLAM, compute, and display (an onboard TFLite script is also kept) and drives separate Arduino boards for the L293D wheels and servo arm. Solid lines show physical links; dashed lines show software data flow.}
 \label{fig:architecture}
 \end{figure*}

@@ -1,9 +1,9 @@
 {
   "scope": "Local format checks only. Not IEEE PDF eXpress certification, similarity checking, authorship approval, or venue-policy approval.",
   "pdf": "HazBot_IEEE_Anonymous.pdf",
-  "bytes": 566416,
+  "bytes": 566522,
   "pages": 6,
-  "sha256": "b619bfa67a189a108cb3c1a2a2bac4d7beed4fe4132df4757009221cc210bf5a",
+  "sha256": "0cf8ff1c0d480b53fc2614f08423be2c6e8e6728fc3341996accc15027b842a4",
   "checks": [
     {
       "check": "maximum_six_pages",
@@ -13,7 +13,7 @@
     {
       "check": "maximum_three_MB",
       "passed": true,
-      "detail": "566416 bytes"
+      "detail": "566522 bytes"
     },
     {
       "check": "A4_all_pages",

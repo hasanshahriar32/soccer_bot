@@ -1,5 +1,5 @@
 \documentclass[10pt,a4paper]{article}
-\usepackage[margin=17mm]{geometry}
+\usepackage[margin=15.5mm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
@@ -20,8 +20,8 @@
   colorlinks=true,
   linkcolor=accent,
   urlcolor=accent,
-  pdfauthor={},
-  pdftitle={Response to Reviewers - ICEEICT 2027 Paper ID 2491}
+  pdfauthor={Shahriar Hasan, Md. Taufiq Biswas, Jatinniya Tripura, Hasibur Rahman Hasan, Md. Mahabub Hossain},
+  pdftitle={Revision Summary - ICEEICT 2027 Paper ID 2491}
 }
 
 \newtcolorbox{revbox}[1][]{
@@ -51,13 +51,15 @@
 % Header Banner
 {\color{accent}\hrule height 2.5pt}
 \vspace{8pt}
-{\LARGE\bfseries\textcolor{ink}{Response to Reviewers}}\\[4pt]
+{\LARGE\bfseries\textcolor{ink}{Revision Summary \& Response to Reviewers}}\\[4pt]
 {\large 7th International Conference on Electrical Engineering and Information \& Communication Technology (ICEEICT 2027)}\\[2pt]
-{\small Military Institute of Science and Technology (MIST), Dhaka, Bangladesh \quad|\quad Phase 1 Camera-Ready Revision (Anonymous)}\\[6pt]
+{\small Military Institute of Science and Technology (MIST), Dhaka, Bangladesh \quad|\quad Phase 1 Camera-Ready Submission}\\[6pt]
 \begin{tabularx}{\textwidth}{@{}lX@{}}
 \toprule
 \textbf{Paper ID:} & 2491 \\
 \textbf{Paper Title:} & HazBot: Architecture and Coordination Verification of a Raspberry Pi-Based Mobile Manipulator for Hazardous-Object Retrieval \\
+\textbf{Authors:} & Shahriar Hasan, Md.\ Taufiq Biswas, Jatinniya Tripura, Hasibur Rahman Hasan, and Md.\ Mahabub Hossain \\
+\textbf{Affiliation:} & Department of Electronics and Communication Engineering, Hajee Mohammad Danesh Science and Technology University, Dinajpur-5200, Bangladesh \\
 \textbf{Decision:} & Conditionally Accepted for Poster Presentation \\
 \textbf{Revision Date:} & December 31, 2026 \quad(\textbf{Deadline:} January 1, 2027) \\
 \bottomrule
@@ -82,7 +84,7 @@ Coordinator verification (MR\#5, R\#5.2) & Sec.~IV-C, Sec.~V-B, Table~IV, Fig.~5
 Detector \& SLAM metrics (MR\#5, R\#5.3) & Table~I, Table~II, Fig.~6(d), Table~V & Presented external 11,718-img dataset audit \& $n$=4 HUD captures cleanly in Table~II (not general accuracy), rendered real \code{test\ub first\ub map.pgm} in Fig.~6(d), added 4-panel analytics Fig.~6(a)--(d), and resolved 4-vs.-2 thread split. \\
 Wheel command defect (MR\#5, R\#5.4) & Fig.~1, Sec.~IV-B, Sec.~V-A, Table~III, Fig.~5(a) & Fixed in \code{motor\ub server.py} and \code{soccer\ub bot\ub motor\ub driver.ino} (\code{M:<l>,<r>}, strict int parser, 0.75\,s watchdog); verified across all 261,121 pairs in both Python and host-compiled C++ firmware (\code{g++ -Wall -Wextra -Werror}, watchdog stop 751\,ms). \\
 LLM note \& prototype photo (R\#3) & Fig.~2, Acknowledgment & Retained annotated real prototype, front-view, and legacy dashboard strip (Fig.~2, noting \code{1.2\,FPS, 4~threads} source overlay); removed the previous ChatGPT sentence from the Acknowledgment pending our final ICEEICT~2027/IEEE AI-disclosure compliance check. \\
-Proofreading, refs, figures, tables, size (R\#5.5) & Throughout; Figs.~1--6; Tables~I--V; Refs.~[1]--[16] & Compact horizontal Fig.~1; fixed Fig.~4 inset collision, Fig.~5(b) \code{Stop != stopped} glyph, and strict Fig.~1--6 / Table~I--V citation order; added Table~II, Fig.~6, formal S1--S5, Eq.~(6) constants, and 16 DOI-complete IEEE refs; 6 A4 pages, 0.57\,MB, zero overfull boxes. \\
+Proofreading, refs, figures, tables, size (R\#5.5) & Throughout; Figs.~1--6; Tables~I--V; Refs.~[1]--[16] & Direct engineering prose edit; ICEEICT~2027 header, copyright notice, and 5-author block; compact Fig.~1; Fig.~4 inset fix; Fig.~5(b) \code{Stop != stopped} glyph; strict Fig.~1--6 / Table~I--V order; Table~II, Fig.~6, S1--S5, Eq.~(6) constants, 16 DOI-complete IEEE refs; 6 A4 pages, 0.57\,MB, zero overfull boxes. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -124,7 +126,7 @@ The paper needs to be addressed some issues.
 \end{revbox}
 
 \resp{Response:}
-Thank you for reviewing our submission. In accordance with the collective feedback from the TPC and all reviewers, we have substantially revised the paper and accompanying codebase: (i)~fixed the wheel-gateway defect and added a command-age watchdog; (ii)~replaced the single-step table check with a closed-loop product-automaton verifier, SCC analysis, and six repository-grounded fault mutations; (iii)~scoped all claims honestly to design, remediation, and offline verification via Table~I and Table~V; (iv)~expanded and standardized the bibliography to 16 verified, DOI-complete IEEE references; (v)~upgraded to 6 full-width figures (Figs.~1--6) and 5 structured tables (Tables~I--V) in strict citation order; and (vi)~reduced the PDF file size from 3.04\,MB (above the conference 3\,MB limit) to 0.57\,MB (566,416 bytes) while maintaining exactly 6 A4 pages, 41 embedded non-Type-3 fonts, and zero overfull boxes.
+Thank you for reviewing our submission. In accordance with the collective feedback from the TPC and all reviewers, we have substantially revised the paper and accompanying codebase: (i)~fixed the wheel-gateway defect and added a command-age watchdog; (ii)~replaced the single-step table check with a closed-loop product-automaton verifier, SCC analysis, and six repository-grounded fault mutations; (iii)~scoped all claims honestly to design, remediation, and offline verification via Table~I and Table~V; (iv)~expanded and standardized the bibliography to 16 verified, DOI-complete IEEE references; (v)~upgraded to 6 full-width figures (Figs.~1--6) and 5 structured tables (Tables~I--V) in strict citation order; and (vi)~reduced the PDF file size from 2.94\,MB (initial Oct.~25 CMT upload; 3.04\,MB in an intermediate Nov.~3 build) to 0.59\,MB (588,068 bytes) while adding the ICEEICT~2027 header, copyright notice, and full 5-author block on exactly 6 A4 pages with 42 embedded non-Type-3 fonts and zero overfull boxes.
 
 % ---------------- REVIEWER #5 ----------------
 \subsection*{Reviewer \#5}
@@ -189,7 +191,7 @@ We conducted a thorough editorial, bibliographic, and typesetting overhaul:
 \begin{enumerate}[leftmargin=1.6em, itemsep=1.5pt]
 \item \textbf{Proofreading and IEEE conventions:} Tightened all sections for clear, concise engineering prose; eliminated repetitive caveats; standardized Oxford commas, \code{Fig.~\textbackslash ref} / \code{Table~\textbackslash ref} / \code{(\textbackslash ref)} citations, and equation formatting; replaced hardcoded section labels with LaTeX \code{\textbackslash ref}; and resolved the single previously overfull line (now \textbf{0 overfull \code{\textbackslash hbox}/\code{\textbackslash vbox}} warnings).
 \item \textbf{Reference list verified, expanded, and DOI-printed (9 $\to$ 16):} Verified all author lists, titles, venues, volumes, pages, years, ISBNs, DOIs, and live URLs (Dec.~30, 2026). Added seven references relative to the initial 9-ref draft: UGV-CBRN~[2], Siegwart \emph{et al.}~[5], Terven \emph{et al.}~[9] (YOLOv8 review), Luckcuck \emph{et al.}~[13], Baier \& Katoen~[14], ROSMonitoring~[15], and ROSMonitoring~2.0~[16] (removing DRONA to keep the 6-page cap). Capitalized ``Vega---A small\ldots'' in~[1], verified \code{arXiv:2409.16808v3} (Jul.~14, 2026) in~[10], pinned \code{twist\_mux}~[11] to HTTP-200 commit \code{a8225e2d9b}, retained the working HTTP-200 Nav2 URL in~[12] (the alternate path returned 404), and mirrored verified DOIs into \code{note} so \code{IEEEtran.bst} v1.14 renders them in the PDF.
-\item \textbf{Figures, tables, and compliance:} Compacted \textbf{Fig.~1} horizontally (3-column layout, \code{YDLIDAR X4}, PWM, L293D, Pi~3B); clarified \textbf{Fig.~2} legacy UI caption; fixed the \textbf{Fig.~4} inset \code{200 / x (mm)} spacing and enlarged ticks; fixed the \textbf{Fig.~5(b)} double-inequality glyph (\code{M1: Stop != stopped}) and aligned Sec.~V-B (\code{S1, S4, step~4}); added \textbf{Table~II} and padded 4-panel \textbf{Fig.~6} (\code{\% rounded}); enforced strict \textbf{Fig.~1--6} and \textbf{Table~I--V} first-citation order; and elevated Sec.~VI to research frontiers. Final PDF: \textbf{6 A4 pages}, \textbf{0.57\,MB} (566,416 bytes), \textbf{41 embedded fonts}, \textbf{zero Type~3 fonts}, \textbf{zero overfull boxes}, and verified standalone Overleaf ZIP compilation.
+\item \textbf{Figures, tables, and compliance:} Compacted \textbf{Fig.~1} horizontally (3-column layout, \code{YDLIDAR X4}, PWM, L293D, Pi~3B); clarified \textbf{Fig.~2} legacy UI caption; fixed the \textbf{Fig.~4} inset \code{200 / x (mm)} spacing, enlarged ticks, and paired it side-by-side with a cropped, annotated close-up of the physical robotic arm (7 markers); fixed the \textbf{Fig.~5(b)} double-inequality glyph (\code{M1: Stop != stopped}) and aligned Sec.~V-B (\code{S1, S4, step~4}); added \textbf{Table~II} and padded 4-panel \textbf{Fig.~6} (\code{\% rounded}); enforced strict \textbf{Fig.~1--6} and \textbf{Table~I--V} first-citation order; and elevated Sec.~VI to research frontiers. Final PDF: \textbf{6 A4 pages}, \textbf{0.59\,MB} (588,068 bytes), \textbf{42 embedded fonts}, \textbf{zero Type~3 fonts}, \textbf{zero overfull boxes}, ICEEICT~2027 header/copyright/5-author block added, zero bookmarks/links, justified refs, and tracked changes provided in \code{2491\_Comparison.pdf}.
 \end{enumerate}
 
 \medskip
@@ -208,9 +210,11 @@ All scripts and JSON/CSV artifacts cited above are retained in the project repos
 \medskip
 We once again thank the TPC and reviewers for their valuable feedback and hope that the revisions fully address the concerns raised for Paper ID~2491.
 
-\vspace{12pt}
-Sincerely,\\[4pt]
-\textbf{Anonymous Authors}\\
+\vspace{7pt}
+Sincerely,\\[3pt]
+\textbf{Shahriar Hasan, Md.\ Taufiq Biswas, Jatinniya Tripura, Hasibur Rahman Hasan, and Md.\ Mahabub Hossain}\\
+Department of Electronics and Communication Engineering\\
+Hajee Mohammad Danesh Science and Technology University, Dinajpur-5200, Bangladesh\\
 Paper ID~2491, ICEEICT~2027
 
 \end{document}
