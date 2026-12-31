@@ -167,12 +167,12 @@ def main() -> None:
         ax_c.barh(y, lo, height=0.46, color=col, alpha=0.88, edgecolor="white", lw=0.4)
         ax_c.barh(y, hi - lo, left=lo, height=0.46, color=col, alpha=0.38, edgecolor=col, lw=0.6)
         txt = f"{lo:.2f}–{hi:.2f} h" + ("\n(limit)" if col == RED else "")
-        ax_c.text(hi + 0.22, y, txt, va="center", ha="left", fontsize=5.0,
+        ax_c.text(hi + 0.28, y, txt, va="center", ha="left", fontsize=5.0,
                   color=INK, fontweight=("bold" if col == RED else "normal"))
 
     ax_c.set_yticks(y_c)
     ax_c.set_yticklabels(labels_c, color=INK, fontsize=5.3)
-    ax_c.set_xlim(0, 11.9)
+    ax_c.set_xlim(0, 12.6)
     ax_c.set_ylim(-0.55, 2.55)
     ax_c.set_xticks([0, 2, 4, 6, 8, 10])
     ax_c.set_xlabel("Runtime (h, 80–90% margin)", color=INK)

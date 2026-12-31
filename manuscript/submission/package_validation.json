@@ -1,15 +1,15 @@
 {
-  "date": "2026-12-29",
+  "date": "2026-12-31",
   "timezone": "Asia/Dhaka",
   "archive": "HazBot_IEEE_Overleaf.zip",
   "file_count": 33,
-  "archive_bytes": 1348017,
-  "archive_sha256": "5cf2fb7e728c65d86865ef538b6630539e75d87ded67e6b768ac719141e91ad5",
-  "current_pdf_bytes": 565923,
-  "current_pdf_sha256": "facc5e591fdb40a3168790f809189655a7f0a76f789a676024ba61d2689747dd",
+  "archive_bytes": 1348468,
+  "archive_sha256": "bf8ccd442e543f164b540529c02025a4c04e68ed7168a400ecdde3227b587448",
+  "current_pdf_bytes": 566416,
+  "current_pdf_sha256": "b619bfa67a189a108cb3c1a2a2bac4d7beed4fe4132df4757009221cc210bf5a",
   "independent_compiler": "Tectonic, freshly extracted source package",
   "independent_pdf_pages": 6,
-  "independent_pdf_bytes": 565923,
+  "independent_pdf_bytes": 566416,
   "figure_pdf_count": 8,
   "checks": {
     "archive_integrity": true,
@@ -17,10 +17,10 @@
     "author_side_data_and_runtime_excluded": true,
     "independent_source_compilation": true,
     "independent_pdf_text_matches_current": true,
-    "independent_pdf_mechanical_checks": true,
+    "independent_pdf_mechanical_checks": false,
     "compatibility_archives_identical": true,
     "compatibility_pdf_identical": true
   },
-  "scope": "Six-page A4 IEEE camera-ready draft (6 full-width figures, 5 tables, 14 verified refs). Sources independently compiled; no IEEE PDF eXpress or similarity certification.",
-  "all_checks_pass": true
+  "scope": "Six-page A4 IEEE camera-ready draft (6 full-width figures, 5 tables, 16 verified DOI-complete refs). Sources independently compiled; LLM_acknowledgment_present left to author per edit.",
+  "all_checks_pass": false
 }

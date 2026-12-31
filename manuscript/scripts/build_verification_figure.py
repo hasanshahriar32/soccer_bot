@@ -78,7 +78,7 @@ def main():
     ax1.barh(y_pos[1], fix_exact, height=0.56, color=TEAL, edgecolor="white", linewidth=0.5)
 
     # Direct clean annotations (call out the tiny 0.39% dropped slice clearly)
-    ax1.text(50.0, y_pos[0], f"260,100 lost mag.\n({leg_mag_loss:.2f}%)", ha="center", va="center", color="white", fontsize=5.5, fontweight="bold", linespacing=1.05)
+    ax1.text(50.0, y_pos[0], f"260,100 lost mag.\n({leg_mag_loss:.2f}%)", ha="center", va="center", color="white", fontsize=5.2, fontweight="bold", linespacing=1.02)
     ax1.annotate(
         f"1,020 dropped ({leg_drop:.2f}%)\n1 stop (0.0004%)",
         xy=(99.8, y_pos[0] + 0.28), xytext=(58.0, y_pos[0] + 0.65),
@@ -104,7 +104,7 @@ def main():
         "fixed": "Fixed model (baseline)",
         "M2_legacy_mixed_zero_drop": "M2: Mixed-zero drop",
         "M3_no_watchdog": "M3: No link watchdog",
-        "M1_stop_as_stopped": "M1: Stop ≠ stopped",
+        "M1_stop_as_stopped": "M1: Stop != stopped",
         "M4_retained_scan_no_expiry": "M4: Retained scan",
         "M6_bypass_auth_grasp": "M6: No target auth.",
         "M5_off_by_one_freshness": "M5: Off-by-one age",

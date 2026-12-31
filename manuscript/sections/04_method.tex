@@ -33,7 +33,7 @@ Beyond static lookup tables~\cite{luckcuck2019formal,baier2008principles}, each 
 \text{S4:}\;& (\alpha\!=\!\text{open}\!\Rightarrow\!\text{drop}\!\land\! g\!=\!\text{HLD}\!\land\! b\!=\!\text{ST})\land(\alpha\!=\!\text{trns}\!\Rightarrow\! g\!=\!\text{HLD}),\notag\\
 \text{S5:}\;& (\alpha\!\in\!\{\text{hold,stop}\}\!\land\! b\!=\!\text{MV})\!\Rightarrow\! b'\!\neq\!\text{MV}.\label{eq:s5}
 \end{align}}
-Here $\text{ST}$, $\text{MV}$, $\text{SW}$, $\text{HLD}$, $\text{DRP}$ denote \code{STOPPED}, \code{MOVING}, \code{STOWED}, \code{HELD}, \code{DROP}; $\mathcal{A}$/$\mathcal{D}$ arm/drive actions. Tarjan SCC analysis checks deadlock freedom, \code{COMPLETE} reachability, and livelocks. Six repository-grounded faults are injected: \textbf{M1}~(treating \code{stop\_base} as immediate rest), \textbf{M2}~(legacy mixed-zero \code{hold} drop while $c=\text{UP}$), \textbf{M3}~(missing watchdog when $c=\text{DROP}$), \textbf{M4}~(retained scan, no expiry), \textbf{M5}~(off-by-one $s_a\le2$), and \textbf{M6}~(target authorization bypassed).
+Here $\text{ST}$, $\text{MV}$, $\text{SW}$, $\text{HLD}$, $\text{DRP}$ denote \code{STOPPED}, \code{MOVING}, \code{STOWED}, \code{HELD}, \code{DROP}; $\mathcal{A}$/$\mathcal{D}$ arm/drive actions (S4 covers custody/stopped release; controller and S2 enforce scan freshness). Tarjan SCC analysis checks deadlock freedom, \code{COMPLETE} reachability, and livelocks. Six repository-grounded faults are injected: \textbf{M1}~(treating \code{stop\_base} as immediate rest), \textbf{M2}~(legacy mixed-zero \code{hold} drop while $c=\text{UP}$), \textbf{M3}~(missing watchdog when $c=\text{DROP}$), \textbf{M4}~(retained scan, no expiry), \textbf{M5}~(off-by-one $s_a\le2$), and \textbf{M6}~(target authorization bypassed).
 
 \subsection{Kinematics, Perception, and Stopping Models}
 From \code{robot.urdf}, the shoulder sits at $(0.100,0,0.155)$\,m in \code{base\_link} with $L_1=L_2=0.100$\,m (Fig.~\ref{fig:workspace}). For $(q_b,q_s,q_e)$, the fixed-wrist origin is:
@@ -42,7 +42,7 @@ r &= L_1\sin q_s + L_2\cos(q_s+q_e), \notag\\
 x &= 0.100 + r\cos q_b, \quad y = r\sin q_b, \notag\\
 z &= 0.155 + L_1\cos q_s - L_2\sin(q_s+q_e). \label{eq:fk}
 \end{align}
-We sample $41^3=68{,}921$ poses across $q_b\in[-1.57,1.57]$, $q_s\in[-0.5,2.62]$, $q_e\in[-1.57,2.62]$\,rad and verify~(\ref{eq:fk}) on 1,000 random (seed \code{20261021}) and 13 boundary poses. First-order pinhole depth sensitivity ($\Delta w$ jitter, diameter $D$, focal length $f$) and watchdog stopping distance (delay $\tau=\tau_u+\tau_w$, decel.\ $a$) follow:
+We sample $41^3=68{,}921$ poses across $q_b\in[-1.57,1.57]$, $q_s\in[-0.5,2.62]$, $q_e\in[-1.57,2.62]$\,rad and verify~(\ref{eq:fk}) on 1,000 random (seed \code{20261021}) and 13 boundary poses. First-order pinhole depth sensitivity ($\Delta w$ jitter, $D=0.067$\,m tennis ball, $f=532.6$\,px) and watchdog stopping distance ($\tau_u=12.5$\,ms, $\tau_w=0.75$\,s, decel.\ $a$) follow:
 \begin{equation}
 \Delta r \approx \frac{r^2\Delta w}{f D}, \qquad
 d_{\text{stop}} = v(\tau_u+\tau_w) + \frac{v^2}{2a}. \label{eq:limits}

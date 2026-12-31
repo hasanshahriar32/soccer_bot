@@ -1,14 +1,14 @@
 \section{Introduction}
 Retrieving a suspect object from a hazardous area couples four functions: target detection, navigation to a docking pose, grasping/transport, and release confirmation. Modules can work individually yet fail at their boundaries when detections go stale, serial gateways drop stop frames or magnitudes, or navigation halts outside arm reach. Reliability therefore hinges on explicit contracts linking subsystem evidence to actuator commands.
 
-Prior field robots such as Vega highlight environment-specific engineering for nuclear decommissioning~\cite{bird2022vega}, while Stretch demonstrates compact coupling of base stability and arm reach~\cite{kemp2022stretch}. HazBot investigates an accessible 2.41\,kg Raspberry Pi~3B-centered architecture separating high-level laptop/coordination logic from dedicated embedded controllers for ranging, drive, and manipulation. A nonhazardous ball surrogate provides the task context; appearance recognition proposes candidates, while external task authority grants handling permission.
+Prior field robots such as Vega~\cite{bird2022vega} and UGV-CBRN~\cite{schwaiger2024ugvcbrn} highlight environment-specific engineering for nuclear decommissioning and CBRN response, while Stretch demonstrates compact coupling of base stability and arm reach~\cite{kemp2022stretch}. HazBot investigates an accessible 2.41\,kg Raspberry Pi~3B-centered architecture separating high-level laptop/coordination logic from dedicated embedded controllers for ranging, drive, and manipulation. A nonhazardous ball surrogate provides the task context; appearance recognition proposes candidates, while external task authority grants handling permission.
 
 This work presents the architecture specification, software/firmware defect remediation, and offline verification; physical retrieval trials, detector benchmarking, SLAM accuracy, and loaded wheel-rate tracking are left to future hardware evaluation. Our four contributions are:
 \begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\topsep}{1pt}
 \item Documented four-subsystem architecture (Fig.~\ref{fig:architecture}), prototype strip (Fig.~\ref{fig:prototype}), and evaluation-status matrix (Table~\ref{tab:interfaces}) plus external dataset/HUD audit (Table~\ref{tab:dataset_hud}).
 \item Wheel-gateway fix (\code{M:<l>,<r>}, 0.75\,s watchdog) verified exhaustively in Python and host-compiled C++ firmware (Section~\ref{sec:results_gw}).
 \item Closed-loop product-automaton verifier with delayed braking, arm latency, causal grip, observation ages, link dropout, Tarjan SCC analysis, and six fault mutations (Section~\ref{sec:results_mc}).
-\item URDF kinematics, sensor/power envelopes (Fig.~\ref{fig:analytics}), saved map coverage, and a standardized trial logger.
+\item URDF kinematics, sensor/power envelopes (Section~\ref{sec:results_limits}), saved map coverage, and a standardized trial logger.
 \end{enumerate}
 
 The remainder of the paper covers related work (Section~II), architecture and integration audit (Section~III), coordination/verification methods (Section~IV), results (Section~V), research frontiers (Section~VI), and conclusions (Section~VII).

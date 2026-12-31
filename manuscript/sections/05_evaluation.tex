@@ -1,7 +1,7 @@
 \section{Results}
 \subsection{Wheel and Arm Gateway Verification}
 \label{sec:results_gw}
-Table~\ref{tab:gateway} and Fig.~\ref{fig:verification_results}(a) compare the legacy \code{SET:} branch against the fixed translator across all 261,121 pairs in $[-255,255]^2$. Legacy emits only 6 distinct tokens, collapsing speed magnitudes on 99.61\% of pairs and silently dropping all 1,020 mixed-zero trims required for pivot turns and single-wheel braking corrections. The fixed gateway preserves every pair exactly (326/326 Python checks, 2,255/2,255 arm mappings) and passes verbatim \code{g++ -Wall -Wextra -Werror} firmware testing (zero warnings; watchdog trips between 750 and 751\,ms). Worst-case 12-byte \code{M:-255,-255\textbackslash n} requires 12.5\,ms on the wire at 9600\,baud (80.0\,Hz ceiling, providing $>4\times$ headroom over 10--20\,Hz control loops vs.\ 1.04\,ms legacy); translation averages 1.28\,$\mu$s/call on the host workstation.
+Table~\ref{tab:gateway} and Fig.~\ref{fig:verification_results}(a) compare the legacy \code{SET:} branch against the fixed translator across all 261,121 pairs in $[-255,255]^2$. Legacy emits only 6 distinct tokens, collapsing speed magnitudes on 99.61\% of pairs and silently dropping all 1,020 mixed-zero trims required for pivot turns and single-wheel braking corrections. The fixed gateway preserves every pair exactly (326/326 Python checks, 2,255/2,255 arm mappings) and passes verbatim \code{g++ -Wall -Wextra -Werror} firmware testing (zero warnings; watchdog trips between 750 and 751\,ms). Worst-case 12-byte \code{M:-255,-255\textbackslash n} requires 12.5\,ms on the wire at 9600\,baud (80.0\,Hz ceiling, providing 4--8$\times$ headroom over 10--20\,Hz control loops vs.\ 1.04\,ms legacy); translation averages 1.28\,$\mu$s/call on the host workstation.
 
 \begin{table}[t]
 \caption{Gateway and Firmware Verification: Legacy vs.\ Fixed}
@@ -60,7 +60,7 @@ M6: Target authorization bypassed & 529 & 54,288 & 512 & 0 & 13 & 2 & S3 \\
 
 \subsection{Closed-Loop Model Checking and Fault Mutations}
 \label{sec:results_mc}
-Table~\ref{tab:temporal} and Fig.~\ref{fig:verification_results}(b) summarize the product-automaton results. The fixed model yields \textbf{0 violations} and \textbf{0 deadlocks} across 594 states and 61,040 transitions (\code{COMPLETE} at depth~9). Each mutation exposes a distinct failure in 2--4 steps: \textbf{M1} conflates \code{stop\_base} with rest, triggering premature \code{reach} while \code{STOPPING} (\textbf{S1}, step~4); \textbf{M2} isolates mixed-zero drops on an \code{UP} link (\textbf{S5} only, 2,208); \textbf{M3} cascades link \code{DROP} without watchdog expiry into \textbf{S2}/\textbf{S5} (3,840, step~2); \textbf{M4} doubles the violations of off-by-one bug \textbf{M5} (528 vs.\ 264); and \textbf{M6} breaks authorization (\textbf{S3}) without violating mutex. Tarjan SCC analysis flags 14 persistent-fault \code{HOLD} livelocks; scaling \code{AGE\_MAX} 1$\to$5 grows linearly (312$\to$846 states, 59.0$\to$149.2\,ms host CPU, constant 14 SCCs). The original $7\times2^{12}=28{,}672$ table yields 0/480/128/288 violations (109/109 checks).
+Table~\ref{tab:temporal} and Fig.~\ref{fig:verification_results}(b) summarize the product-automaton results. The fixed model yields \textbf{0 violations} and \textbf{0 deadlocks} across 594 states and 61,040 transitions (\code{COMPLETE} at depth~9). Each mutation exposes a distinct failure in 2--4 steps: \textbf{M1} conflates \code{stop\_base} with rest, triggering premature \code{reach} while \code{STOPPING} (\textbf{S1}, \textbf{S4}, step~4); \textbf{M2} isolates mixed-zero drops on an \code{UP} link (\textbf{S5} only, 2,208); \textbf{M3} cascades link \code{DROP} without watchdog expiry into \textbf{S2}/\textbf{S5} (3,840, step~2); \textbf{M4} doubles off-by-one \textbf{M5} (528 vs.\ 264); and \textbf{M6} breaks \textbf{S3} only. Tarjan SCC flags 14 \code{HOLD} livelocks; scaling \code{AGE\_MAX} 1$\to$5 grows linearly (312$\to$846 states, 59.0$\to$149.2\,ms host CPU, 14 SCCs). The $28{,}672$-row table yields 0/480/128/288 violations (109/109).
 
 \subsection{Subsystem Envelopes, Sensor Limits, and Endurance}
 \label{sec:results_limits}
@@ -71,7 +71,7 @@ Using~(\ref{eq:limits}), $\pm1$\,px pinhole jitter exceeds the 15\,mm corridor h
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{hazbot_subsystem_analytics.pdf}
-\caption{Subsystem analytical, datasheet, and artifact profiles. (a)~URDF wrist reach vs.\ height against corridor $[0.255,0.285]$\,m and stop thresholds. (b)~Pinhole error ($\pm1$, $\pm2$\,px; 1.5\,cm limit) and host $\pm0.12$\,rad LiDAR clutter. (c)~3-rail endurance (80\%--90\% margin, 3.7\,V rating; *2--2.6\,Ah). (d)~Saved \code{test\_first\_map.pgm} ($82\!\times\!83$, 0.050\,m/px).}
+\caption{Subsystem analytical, datasheet, and artifact profiles. (a)~URDF wrist reach vs.\ corridor $[0.255,0.285]$\,m and stops. (b)~Pinhole ($\pm1,\pm2$\,px; 1.5\,cm limit) and $\pm0.12$\,rad LiDAR clutter. (c)~3-rail endurance (80\%--90\%, 3.7\,V; *2--2.6\,Ah). (d)~\code{test\_first\_map.pgm} ($82\!\times\!83$, 0.050\,m/px; \% rounded).}
 \label{fig:analytics}
 \end{figure*}
 
