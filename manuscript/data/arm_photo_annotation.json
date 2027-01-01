@@ -1,127 +1,132 @@
 {
   "figure_stem": "hazbot_arm_photo",
+  "source_file": "media_1798813321542_7fd39eb2.jpg",
   "source_size_px": [
-    1280,
-    720
+    1500,
+    2000
   ],
   "crop_box_px": [
     10,
-    224,
-    556,
-    546
+    250,
+    1450,
+    1545
   ],
-  "output_size_px": [
-    546,
-    322
+  "crop_size_px": [
+    1440,
+    1295
+  ],
+  "viewbox_px": [
+    2428,
+    1295
   ],
   "dimensions_in": [
-    3.42,
-    2.0169
+    4.1248,
+    2.2
   ],
-  "pdf_bytes": 345365,
+  "pdf_bytes": 47460,
   "annotations": [
     {
       "id": 1,
-      "title": "GEARED GRIPPER",
-      "detail": "Two opposing jaws and spur gears",
+      "title": "Geared gripper",
+      "detail": "Twin spur gears & serrated jaws",
       "anchor": [
-        72,
-        268
+        225,
+        958
       ],
       "marker": [
-        42,
-        184
+        108,
+        1135
       ],
       "color": "#ac5c52"
     },
     {
       "id": 2,
-      "title": "GRIPPER SERVO",
-      "detail": "Wrist bracket and gripper servo body",
+      "title": "Gripper servo",
+      "detail": "Blue micro-servo at wrist deck",
       "anchor": [
-        170,
-        208
+        355,
+        815
       ],
       "marker": [
-        112,
-        130
+        140,
+        690
       ],
       "color": "#ac5c52"
     },
     {
       "id": 3,
-      "title": "FOREARM LINKAGE",
-      "detail": "Paired wooden links and elbow pivot",
+      "title": "Elbow & forearm",
+      "detail": "Scalloped bell-crank, twin bars",
       "anchor": [
-        222,
-        128
+        395,
+        382
       ],
       "marker": [
-        168,
-        56
+        165,
+        225
       ],
       "color": "#ac5c52"
     },
     {
       "id": 4,
-      "title": "UPPER PARALLEL LINK",
-      "detail": "Top wooden four-bar boom link",
+      "title": "Rear parallel link",
+      "detail": "Diagonal 4-bar linkage rod",
       "anchor": [
-        365,
-        32
+        855,
+        435
       ],
       "marker": [
-        342,
-        86
+        948,
+        250
       ],
       "color": "#ac5c52"
     },
     {
       "id": 5,
-      "title": "UPPER-LINK SERVO",
-      "detail": "Blue servo driving top parallel link",
+      "title": "Upper-link servo",
+      "detail": "Blue servo with white horn",
       "anchor": [
-        428,
-        108
+        935,
+        650
       ],
       "marker": [
-        454,
-        24
+        1188,
+        435
       ],
       "color": "#ac5c52"
     },
     {
       "id": 6,
-      "title": "BOOM SERVO",
-      "detail": "Lower servo inside wooden arm turret",
+      "title": "Boom servo",
+      "detail": "MG90S driving boxed boom",
       "anchor": [
-        450,
-        221
+        870,
+        955
       ],
       "marker": [
-        362,
-        222
+        622,
+        955
       ],
       "color": "#ac5c52"
     },
     {
       "id": 7,
-      "title": "SWIVEL BASE MOUNT",
-      "detail": "Wooden turntable deck on chassis",
+      "title": "Swivel base",
+      "detail": "Cutout deck on white standoffs",
       "anchor": [
-        395,
-        281
+        1155,
+        1205
       ],
       "marker": [
-        318,
-        280
+        668,
+        1205
       ],
       "color": "#ac5c52"
     }
   ],
   "sha256": {
-    "svg": "c0a3312eb011a49b46ebbd9748a0e1da2dc33b5bbf8226063eab19f315788a5f",
-    "pdf": "04ce232a9609606183554886ca6c7d6a37df547537d03fdfcf736940027e757d",
-    "png": "ba2ab3dd1f0cb24b5627042adcac8f61ba5b2ec33a39dd685221a87c976b7fe5"
+    "svg": "8ac549693d810661e9d5534eb88d0bc716c67f37f47172087fdc06196fca9b64",
+    "pdf": "436b23be44264af9aa38eeb756a2c02b7fb561e99c9ae3285ac932ca629061e1",
+    "png": "8b63feb2864120cf9181f718a12d50a361e5193290b6d9e8bbed19c5ec44c97a"
   }
 }

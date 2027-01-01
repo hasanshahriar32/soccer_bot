@@ -16,8 +16,8 @@ Reaching and closing also require $T$ and wrist reachability; transport requires
 
 \subsection{Wheel-Gateway Remediation and Verification}
 \label{sec:method_gw}
-We updated \code{motor\_server.py} and \code{soccer\_bot\_motor\_driver.ino} to remove the old sign-only \code{SET:} mapping:
-\begin{itemize}\raggedright\setlength{\itemsep}{0.5pt}\setlength{\topsep}{1.5pt}
+We updated \code{motor\_server.py} and \code{soccer\_bot\_\allowbreak motor\_driver.ino} to remove the old sign-only \code{SET:} mapping:
+\begin{itemize}\raggedright\setlength{\itemsep}{1.2pt}\setlength{\topsep}{2.2pt}
 \item \textbf{Signed PWM framing:} \code{translate\_wheel\_command()} reads \code{SET:l,r} and \code{L:l R:r}, clamps each wheel to $[-255,255]$, and writes \code{M:<l>,<r>\textbackslash n} (e.g., \code{SET:0,150}$\to$\code{M:0,150\textbackslash n}, \code{SET:300,-99}$\to$\code{M:255,-99\textbackslash n}, \code{SET:0,0}$\to$\code{S}), while keeping \code{F/B/L/R/S} and presets \code{1}--\code{5}.
 \item \textbf{Strict per-channel firmware:} \code{parseMotorFrame()} calls \code{parseStrictInt()} to reject partial tokens (like \code{M:12abc,50}) and overflows with a safe stop. It drives \code{IN1/IN2/ENA} and \code{IN3/IN4/ENB} separately and halts zero channels cleanly.
 \item \textbf{Fail-safe stop and watchdog:} Stops (\code{S}, \code{M:0,0}) bypass deduplication so repeated holds always reach the wire. Both host thread and firmware run a 0.75\,s command-age watchdog, longer than 0.18--0.45\,s approach pulses.
@@ -25,7 +25,7 @@ We updated \code{motor\_server.py} and \code{soccer\_bot\_motor\_driver.ino} to 
 An AST-isolated Python harness tests the old \code{SET:} code (commit \code{63e4a6e}) against the patch over all $511^2=261{,}121$ pairs, 7 clamp/parity, 11 malformed, 10 legacy, 8 firmware-static, and $5\times451=2{,}255$ arm cases. A C++ harness (\code{test\_motor\_firmware\_host.cpp}) compiles the unmodified \code{.ino} with \code{g++ -std=c++17 -Wall -Wextra -Werror} and mocked pin/\code{Serial}/\code{millis} calls to check byte-by-byte \code{loop()} parsing, H-bridge pins, overflow stops, presets, and watchdog expiry before AVR flashing and dynamometer tests.
 
 \subsection{Closed-Loop Product-Automaton Model Checking}
-Static lookup tables cannot capture timing and link failures~\cite{luckcuck2019formal,baier2008principles}. Instead, every product state $(p,b,a,g,s_a,t_a,c,\sigma)$ pairs phase $p$ with a nondeterministic plant and link model: delayed braking $b\in\{\text{STOPPED},\text{STOPPING},\text{MOVING}\}$ (a stop moves to $\{\text{STOPPING},\text{STOPPED}\}$), arm transit $a\in\{\text{STOWED},\text{MOVING},\text{DEPLOYED}\}$, causal grip $g\in\{\text{FREE},\text{HELD},\text{RELEASED}\}$, age buckets $s_a\in\{0..3\}$ and $t_a\in\{0..2\}$ (fresh iff $\le1$; advancing to $\{0,\min(A_{\max},\text{age}+1)\}$), serial link $c\in\{\text{UP},\text{DROP}\}$, and pending-stop flag $\sigma$. For each BFS-reachable transition $(s,\alpha,o,s')$, an individual monitor checks five safety invariants ($\mathbf{G}\,\phi$):
+Static lookup tables cannot capture timing and link failures~\cite{luckcuck2019formal,baier2008principles}. Instead, every product state $(p,b,a,g,s_a,t_a,c,\sigma)$ pairs phase $p$ with a nondeterministic plant and link model: delayed braking $b\in\{\text{STOPPED},\allowbreak\text{STOPPING},\allowbreak\text{MOVING}\}$ (a stop moves to $\{\text{STOPPING},\allowbreak\text{STOPPED}\}$), arm transit $a\in\{\text{STOWED},\allowbreak\text{MOVING},\allowbreak\text{DEPLOYED}\}$, causal grip $g\in\{\text{FREE},\allowbreak\text{HELD},\allowbreak\text{RELEASED}\}$, age buckets $s_a\in\{0..3\}$ and $t_a\in\{0..2\}$ (fresh iff $\le1$; advancing to $\{0,\min(A_{\max},\text{age}+1)\}$), serial link $c\in\{\text{UP},\allowbreak\text{DROP}\}$, and pending-stop flag $\sigma$. For each BFS-reachable transition $(s,\alpha,o,s')$, an individual monitor checks five safety invariants ($\mathbf{G}\,\phi$):
 {\footnotesize\begin{align}
 \text{S1:}\;& (\alpha\!\in\!\mathcal{A}\!\Rightarrow\! b\!=\!\text{ST})\land\neg(b\!\neq\!\text{ST}\!\land\! a'\!=\!\text{MV})\land(b'\!=\!\text{MV}\!\Rightarrow\! a'\!=\!\text{SW}),\notag\\
 \text{S2:}\;& (\alpha\!\in\!\mathcal{D}\!\Rightarrow\! s_a\!\le\!1\!\land\! u_s\!\land\! c_r)\land(c\!=\!\text{DRP}\!\land\! b\!=\!\text{MV}\!\Rightarrow\! b'\!\neq\!\text{MV}),\notag\\
@@ -51,8 +51,8 @@ Cone clutter share for LiDAR from ball angular subtense is given by $\beta_{\tex
 
 \begin{figure*}[t]
 \centering
-\includegraphics[height=2.22in]{hazbot_arm_geometry.pdf}\hfill
-\includegraphics[height=2.22in]{hazbot_arm_photo.pdf}
-\caption{HazBot manipulator model and hardware close-up. \emph{Left:} Source-derived arm geometry at zero joint angles from the URDF fixed wrist origin; inset plots 1,681 zero-yaw poses, the 0.200\,m link-sum bound, and 67 below-ground samples ($z<0$). \emph{Right:} Cropped arm close-up: 1,~geared two-jaw gripper; 2,~gripper servo; 3,~forearm linkage and elbow pivot; 4,~upper parallel link; 5,~upper-link servo; 6,~boom servo; 7,~swivel base mount.}
+\includegraphics[height=2.20in]{hazbot_arm_geometry.pdf}\hfill
+\includegraphics[height=2.20in]{hazbot_arm_photo.pdf}
+\caption{HazBot manipulator model and live hardware close-up. \emph{Left:} URDF geometry overlaid on the four-bar wooden arm (callouts 1--7 match right); inset shows 1,681 zero-yaw poses, the 0.200\,m link-sum bound, and 67 below-ground samples ($z<0$). \emph{Right:} Cropped close-up of the actual arm with matched hardware callouts 1--7.}
 \label{fig:workspace}
 \end{figure*}

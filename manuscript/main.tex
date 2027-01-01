@@ -12,17 +12,18 @@
 \hypersetup{pdfauthor={Shahriar Hasan, Md. Taufiq Biswas, Jatinniya Tripura, Hasibur Rahman Hasan, Md. Mahabub Hossain},pdftitle={HazBot: Architecture and Coordination Verification of a Raspberry Pi-Based Mobile Manipulator for Hazardous-Object Retrieval}}
 \graphicspath{{figures/}}
 \newcommand{\code}[1]{\texttt{#1}}
-\setlength{\textfloatsep}{2.0pt plus 1pt minus 1pt}
-\setlength{\dbltextfloatsep}{1.6pt plus 0.5pt minus 0.5pt}
-\setlength{\floatsep}{2.2pt plus 1pt minus 1pt}
-\setlength{\dblfloatsep}{2.2pt plus 1pt minus 1pt}
-\setlength{\abovecaptionskip}{1.5pt}
-\setlength{\belowcaptionskip}{0.3pt}
-\setlength{\abovedisplayskip}{2.5pt plus 1pt minus 1pt}
-\setlength{\belowdisplayskip}{2.5pt plus 1pt minus 1pt}
-\setlength{\abovedisplayshortskip}{1.8pt plus 1pt}
-\setlength{\belowdisplayshortskip}{1.8pt plus 1pt}
-\renewcommand{\IEEEbibitemsep}{0pt}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\textfloatsep}{3.8pt plus 1.8pt minus 1.2pt}
+\setlength{\dbltextfloatsep}{4.2pt plus 1.8pt minus 1.2pt}
+\setlength{\floatsep}{3.8pt plus 1.5pt minus 1pt}
+\setlength{\dblfloatsep}{4.0pt plus 1.5pt minus 1pt}
+\setlength{\abovecaptionskip}{2.0pt}
+\setlength{\belowcaptionskip}{0.6pt}
+\setlength{\abovedisplayskip}{2.8pt plus 1.2pt minus 0.8pt}
+\setlength{\belowdisplayskip}{2.8pt plus 1.2pt minus 0.8pt}
+\setlength{\abovedisplayshortskip}{1.8pt plus 0.8pt minus 0.6pt}
+\setlength{\belowdisplayshortskip}{1.8pt plus 0.8pt minus 0.6pt}
+\renewcommand{\IEEEbibitemsep}{0.55pt plus 0.3pt minus 0.15pt}
 \makeatletter
 \def\ps@IEEEtitlepagestyle{%
   \def\@oddhead{\parbox[t]{\textwidth}{\scriptsize 2027 7th International Conference on Electrical Engineering and Information \& Communication Technology (ICEEICT)\\Military Institute of Science and Technology (MIST), Dhaka-1216, Bangladesh}\hfil}%
@@ -31,26 +32,15 @@
   \def\@evenfoot{\@oddfoot}%
 }
 \makeatother
-\IEEEaftertitletext{\vspace{-0.85\baselineskip}}
+\IEEEaftertitletext{\vspace{-0.5\baselineskip}}
 \begin{document}
-\raggedbottom
+\flushbottom
 \title{\vspace{0.25\baselineskip}HazBot: Architecture and Coordination Verification of a Raspberry Pi-Based Mobile Manipulator for Hazardous-Object Retrieval}
-\newcommand{\hstuauthor}[2]{%
-  \begin{minipage}[t]{0.326\textwidth}\centering\fontsize{6.8}{7.8}\selectfont
-  {\fontsize{9.2}{10.4}\selectfont #1}\\[0.5pt]
-  \textit{Dept.\ of Electronics and Communication Engineering}\\
-  \textit{Hajee Mohammad Danesh}\\
-  \textit{Science \& Technology University}\\
-  Dinajpur-5200, Bangladesh\\
-  #2
-  \end{minipage}%
-}
 \author{\IEEEauthorblockN{%
-\hstuauthor{Shahriar Hasan}{hasanshahriar32@gmail.com}\hfill
-\hstuauthor{Md.\ Taufiq Biswas}{taufiq.a2002@gmail.com}\hfill
-\hstuauthor{Jatinniya Tripura}{jatintripura49@gmail.com}\\[2pt]
-\hstuauthor{Hasibur Rahman Hasan}{hasiburdev@gmail.com}\hspace{0.05\textwidth}
-\hstuauthor{Md.\ Mahabub Hossain}{mahabub@hstu.ac.bd}%
+{\fontsize{10.5}{12.2}\selectfont Shahriar Hasan, Md.\ Taufiq Biswas, Jatinniya Tripura, Hasibur Rahman Hasan, and Md.\ Mahabub Hossain}\\[1.5pt]
+{\fontsize{9.5}{11.2}\selectfont Department of Electronics and Communication Engineering}\\
+{\fontsize{9.5}{11.2}\selectfont Hajee Mohammad Danesh Science and Technology University, Dinajpur-5200, Bangladesh}\\
+{\fontsize{8.3}{10.0}\selectfont hasanshahriar32@gmail.com, taufiq.a2002@gmail.com, jatintripura49@gmail.com, hasiburdev@gmail.com, mahabub@hstu.ac.bd}%
 }}
 \maketitle
 \thispagestyle{IEEEtitlepagestyle}
@@ -65,10 +55,8 @@ Mobile manipulation, Raspberry Pi, hazardous-object retrieval, embedded vision, 
 \input{sections/05_evaluation}
 \input{sections/06_discussion}
 \input{sections/07_conclusion}
-\vspace{-5pt}
 \section*{Acknowledgment}
-\vspace{-2pt}
 The authors thank the ROS~2, Nav2, and open-source robotics communities for their publicly available software and documentation.
 \bibliographystyle{IEEEtran}
-{\makeatletter\let\old@bib\thebibliography\def\thebibliography#1{\old@bib{#1}\interlinepenalty=10000\clubpenalty=10000\widowpenalty=10000}\makeatother\renewcommand{\footnotesize}{\fontsize{6.65}{7.2}\selectfont}\bibliography{references}}
+{\makeatletter\let\old@bib\thebibliography\def\thebibliography#1{\old@bib{#1}\interlinepenalty=10000\clubpenalty=10000\widowpenalty=10000}\makeatother\renewcommand{\footnotesize}{\fontsize{6.78}{7.55}\selectfont}\bibliography{references}}
 \end{document}

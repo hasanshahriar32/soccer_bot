@@ -152,7 +152,8 @@ def architecture():
 
 
 def arm_geometry():
-    """Source coordinates, fixed wrist frame, limits and rotation directions."""
+    """Source URDF geometry rendered over the real 4-bar parallel-linkage wooden arm."""
+    import csv
     import math
     import xml.etree.ElementTree as ET
     urdf_path = BASE.parent / 'scripts' / 'robot.urdf'
@@ -167,106 +168,257 @@ def arm_geometry():
     l1 = origin('elbow_joint')[2]
     l2 = origin('wrist_joint')[0]
     assert joints['wrist_joint'].attrib['type'] == 'fixed'
-    g = Drawing(690,510)
-    g.text(19,29,'ARM / JOINT FRAMES AND WRIST ENVELOPE',22,bold=True)
-    g.text(19,57,'Zero coordinates; sagittal projection (q1 = 0)',19,MUTED)
-    sx,sy = 195,350
-    scale = 2000
-    ex,ey = sx,sy-l1*scale
-    wx,wy = ex+l2*scale,ey
-    g.rect(sx-14,ey,28,sy-ey,'#d0dce4',INK,radius=2)
-    g.rect(ex,ey-14,wx-ex,28,'#d0dce4',INK,radius=2)
-    g.route([(sx-5,sy-20),(sx-5,ey+10)],'#f9fbfc',arrow=False,width=4)
-    g.route([(ex+16,ey-5),(wx-8,ey-5)],'#f9fbfc',arrow=False,width=4)
-    g.icon('pedestal',sx-47,sy+6,94)
-    g.icon('joint',sx-22,sy-22,44)
-    g.icon('joint',ex-22,ey-22,44)
-    g.rect(wx,wy-13,47,26,'#667d8d',INK,radius=1)
-    g.route([(wx+47,wy-8),(wx+62,wy-25),(wx+108,wy-25),(wx+108,wy-12)],GOLD,arrow=False,width=5)
-    g.route([(wx+47,wy+8),(wx+62,wy+25),(wx+108,wy+25),(wx+108,wy+12)],GOLD,arrow=False,width=5)
-    g.text(164,137,'Elbow q3',20,bold=True,anchor='end')
-    g.text(247,358,'Shoulder q2',20,bold=True)
-    g.text(492,95,'Fixed wrist W',20,bold=True,anchor='middle')
-    # Coordinate directions identify the analytical endpoint explicitly.
-    g.route([(wx,wy),(wx+62,wy)],TEAL,width=1.9)
-    g.route([(wx,wy),(wx,wy-52)],TEAL,width=1.9)
-    g.text(wx+67,wy+7,'xW',18.5,TEAL)
-    g.text(wx-8,wy-57,'zW',18.5,TEAL,anchor='end')
-    g.route([(wx-5,wy),(wx+5,wy)],INK,arrow=False,width=2.5)
-    g.route([(wx,wy-5),(wx,wy+5)],INK,arrow=False,width=2.5)
-    g.text(550,208,'Gripper qG',20,bold=True,anchor='middle')
-    g.route([(550,187),(550,174),(505,174)],GRAY,arrow=False,width=1.6)
-    # Sampled arcs are native editable polylines, not raster annotations.
-    def arc(cx,cy,rx,ry,start,end,color=BLUE):
-        angles=[math.radians(start+(end-start)*i/20) for i in range(21)]
-        g.route([(round(cx+rx*math.cos(a),3),round(cy+ry*math.sin(a),3)) for a in angles],color,width=1.9)
-    arc(sx,sy,39,39,-90,-20)
-    arc(ex,ey,40,40,5,73)
-    arc(sx,sy+57,53,14,205,338)
-    g.route([(105,ey),(105,sy)],MUTED,arrow=False,width=1.6)
-    for y in (ey,sy):
-        g.route([(94,y),(117,y)],MUTED,arrow=False,width=1.6)
-    g.text(87,240,'L1',20,bold=True,anchor='end')
-    g.text(87,267,f'{l1*1000:g} mm',19,MUTED,anchor='end')
-    g.route([(ex,220),(wx,220)],MUTED,arrow=False,width=1.6)
-    for x in (ex,wx):
-        g.route([(x,209),(x,231)],MUTED,arrow=False,width=1.6)
-    g.text((ex+wx)/2,255,f'L2 = {l2*1000:g} mm',20,bold=True,anchor='middle')
-    # Small supporting inset: retained joint-space samples of wrist-origin
-    # geometry, rather than a second large workspace panel in the paper.
-    import csv
+
+    WOOD = '#dcc9ac'; WOOD_DARK = '#c8ae87'; WOOD_EDGE = '#7c613d'
+    SERVO_DARK = '#363b42'; SERVO_PLUM = '#7a3f57'; SERVO_BLUE = '#2a5a96'
+    SCREW = '#e8edf0'
+
+    def poly(pts, fill=WOOD, stroke=WOOD_EDGE, sw=1.4):
+        d = 'M' + 'L'.join(f'{x:.2f},{y:.2f}' for x, y in pts) + 'Z'
+        return f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" stroke-linejoin="round"/>'
+
+    def circle_path(cx, cy, r, fill, stroke, sw, n=24):
+        pts = [(cx + r * math.cos(2 * math.pi * i / n), cy + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
+        return poly(pts, fill, stroke, sw)
+
+    def pin(cx, cy, r=3.1):
+        return circle_path(cx, cy, r, SCREW, INK, 1.1)
+
+    def spur_gear(cx, cy, r_root, r_tip, n_teeth=10, phase_deg=0.0):
+        pts = []
+        step = 360.0 / n_teeth
+        for i in range(n_teeth):
+            a0 = math.radians(phase_deg + i * step)
+            a1 = math.radians(phase_deg + (i + 0.20) * step)
+            a2 = math.radians(phase_deg + (i + 0.38) * step)
+            a3 = math.radians(phase_deg + (i + 0.62) * step)
+            a4 = math.radians(phase_deg + (i + 0.80) * step)
+            pts.extend([
+                (cx + r_root * math.cos(a0), cy + r_root * math.sin(a0)),
+                (cx + r_root * math.cos(a1), cy + r_root * math.sin(a1)),
+                (cx + r_tip * math.cos(a2), cy + r_tip * math.sin(a2)),
+                (cx + r_tip * math.cos(a3), cy + r_tip * math.sin(a3)),
+                (cx + r_root * math.cos(a4), cy + r_root * math.sin(a4)),
+            ])
+        return poly(pts, WOOD, WOOD_EDGE, 1.15)
+
+    def badge(x, y, num):
+        return (
+            circle_path(x, y, 10.2, RED, 'white', 1.8)
+            + f'<text x="{x:.1f}" y="{y+4.2:.1f}" font-size="12" font-weight="700" fill="white" text-anchor="middle">{num}</text>'
+        )
+
+    def callout_line(x1, y1, x2, y2):
+        return (
+            f'<path d="M{x1:.1f},{y1:.1f}L{x2:.1f},{y2:.1f}" stroke="white" stroke-width="3.6" stroke-linecap="round"/>'
+            f'<path d="M{x1:.1f},{y1:.1f}L{x2:.1f},{y2:.1f}" stroke="{RED}" stroke-width="1.5" stroke-linecap="round"/>'
+        )
+
+    def wooden_bar(x1, y1, x2, y2, width=12, fill=WOOD):
+        dx, dy = x2 - x1, y2 - y1
+        length = math.hypot(dx, dy)
+        nx, ny = -dy / length * (width / 2), dx / length * (width / 2)
+        ux, uy = dx / length * (width * 0.42), dy / length * (width * 0.42)
+        pts = [
+            (x1 - ux + nx, y1 - uy + ny), (x2 + ux + nx, y2 + uy + ny),
+            (x2 + ux - nx, y2 + uy - ny), (x1 - ux - nx, y1 - uy - ny),
+        ]
+        return poly(pts, fill, WOOD_EDGE, 1.3)
+
+    g = Drawing(690, 510)
+    g.text(19, 28, 'ARM / JOINT FRAMES AND WRIST ENVELOPE', 21.5, bold=True)
+    g.text(19, 53, 'Zero coordinates; sagittal projection (q1 = 0; 4-bar hardware + URDF)', 16.5, MUTED)
+
+    sx, sy = 212, 342
+    scale = 1950
+    ex, ey = sx, sy - l1 * scale     # (212, 147)
+    wx, wy = ex + l2 * scale, ey     # (407, 147)
+
+    # Rear parallelogram offset (matches rear diagonal link + scalloped bell-crank).
+    pdx, pdy = -42, -26
+    ax, ay = sx + 44, sy - 6         # rear turret pivot anchor for diagonal link 4
+    bx, by = ex - 38, ey - 28        # upper-rear apex of scalloped elbow bell-crank
+
+    # --- 7. Swivel wooden base deck + white nylon standoffs + rotating turntable ---
+    g.parts.append(poly([(124, 404), (278, 404), (288, 417), (114, 417)], WOOD, WOOD_EDGE, 1.5))
+    # Subtle diamond cutout hint in base plate (matching photo).
+    g.parts.append(poly([(180, 410), (201, 406), (222, 410), (201, 414)], '#eef1f3', WOOD_EDGE, 0.8))
+    # White cylindrical nylon standoffs supporting rotating turntable deck.
+    g.rect(149, 382, 8.5, 22, '#eef2f5', GRAY, radius=1)
+    g.rect(241, 382, 8.5, 22, '#eef2f5', GRAY, radius=1)
+    g.rect(141, 372, 118, 10, WOOD_DARK, WOOD_EDGE, radius=1.5)
+    # Turret cheek side plates (rounded laser-cut wooden box housing both servos).
+    g.parts.append(poly([(145, 372), (145, 304), (160, 290), (232, 290), (264, 326), (264, 372)], '#d7c2a3', WOOD_EDGE, 1.45))
+
+    # --- 5. Blue upper-link servo + white plastic servo horn (inside upper turret) ---
+    g.rect(152, 296, 44, 24, SERVO_BLUE, '#19375e', radius=2)
+    g.rect(158, 300, 30, 12, '#3c72b8', 'none', radius=1)
+    # White curved servo horn visible inside slot (matching photo).
+    g.parts.append(poly([(174, 314), (200, 322), (200, 329), (174, 321)], '#f4f6f8', GRAY, 1.0))
+    g.parts.append(pin(178, 318, 3.0))
+
+    # --- 6. Lower boom servo (MG90S black body with magenta strip, front cheek) ---
+    g.rect(182, 333, 62, 30, SERVO_DARK, '#1e2228', radius=2)
+    g.rect(188, 337, 50, 9, SERVO_PLUM, 'none', radius=1)
+
+    # --- 4. Rear diagonal parallel link (turret rear pivot -> elbow bell-crank apex) ---
+    g.parts.append(wooden_bar(ax, ay, bx, by, width=10.5, fill=WOOD_DARK))
+
+    # --- Main boxed wooden boom link (L1 = 100 mm, slotted sides) ---
+    g.parts.append(wooden_bar(sx, sy, ex, ey, width=22, fill=WOOD))
+    g.route([(sx, sy - 16), (sx, ey + 16)], '#efe4d2', arrow=False, width=5.5)
+    for slot_y in (ey + 36, ey + 90, sy - 42):
+        g.rect(sx - 9, slot_y, 3.5, 11, '#8c7250', 'none', radius=0.5)
+        g.rect(sx + 5.5, slot_y, 3.5, 11, '#8c7250', 'none', radius=0.5)
+
+    # --- 3. Scalloped/curved triangular elbow bell-crank & paired parallel forearm bars ---
+    # Approximated with straight M/L/Z segments for draw.io compatibility.
+    scallop_top = [(bx + (ex + 22 - bx) * i / 8, by + 2 + 12 * math.sin(math.pi * i / 8) - 2 * (i / 8)) for i in range(9)]
+    bell_pts = [(bx - 8, by + 6)] + scallop_top + [(ex + 32, ey - 14), (ex + 10, ey + 15), (ex - 16, ey + 8), (bx - 4, by + 18)]
+    g.parts.append(poly(bell_pts, WOOD_DARK, WOOD_EDGE, 1.35))
+    # Paired parallel wooden forearm leveling links (keep gripper deck level).
+    g.parts.append(wooden_bar(ex + 2, ey - 20, wx - 2, wy - 20, width=9.5, fill=WOOD_DARK))
+    g.parts.append(wooden_bar(ex + 2, ey, ex + 2, ey - 20, width=8.5, fill=WOOD))
+    # Main wooden forearm link (L2 = 100 mm).
+    g.parts.append(wooden_bar(ex, ey, wx, wy, width=18, fill=WOOD))
+    g.route([(ex + 16, ey), (wx - 16, wy)], '#efe4d2', arrow=False, width=4.8)
+
+    # --- 2. Wrist deck & BLUE gripper micro-servo (matching live photo) ---
+    g.rect(wx - 15, wy - 27, 33, 46, WOOD_DARK, WOOD_EDGE, radius=2)
+    g.rect(wx - 7, wy - 14, 27, 27, SERVO_BLUE, '#19375e', radius=2)
+    g.rect(wx - 3, wy - 9, 13, 17, '#3c72b8', 'none', radius=1)
+
+    # --- 1. Interlocking twin spur gears + serrated wooden two-jaw gripper ---
+    g1x, g1y = wx + 33, wy - 12.5
+    g2x, g2y = wx + 33, wy + 12.5
+    g.parts.append(spur_gear(g1x, g1y, 10.5, 14.3, n_teeth=10, phase_deg=0.0))
+    g.parts.append(spur_gear(g2x, g2y, 10.5, 14.3, n_teeth=10, phase_deg=18.0))
+    # Upper serrated jaw extending from upper spur gear.
+    g.parts.append(poly([
+        (g1x + 4, g1y - 7), (g1x + 30, g1y - 16), (g1x + 59, g1y - 9),
+        (g1x + 59, g1y - 4), (g1x + 52, g1y - 7), (g1x + 47, g1y - 3),
+        (g1x + 41, g1y - 7), (g1x + 35, g1y - 3), (g1x + 28, g1y - 8),
+        (g1x + 12, g1y - 1),
+    ], WOOD, WOOD_EDGE, 1.25))
+    # Lower serrated jaw extending from lower spur gear (mirror).
+    g.parts.append(poly([
+        (g2x + 4, g2y + 7), (g2x + 30, g2y + 16), (g2x + 59, g2y + 9),
+        (g2x + 59, g2y + 4), (g2x + 52, g2y + 7), (g2x + 47, g2y + 3),
+        (g2x + 41, g2y + 7), (g2x + 35, g2y + 3), (g2x + 28, g2y + 8),
+        (g2x + 12, g2y + 1),
+    ], WOOD, WOOD_EDGE, 1.25))
+    g.parts.append(pin(g1x, g1y, 2.8))
+    g.parts.append(pin(g2x, g2y, 2.8))
+
+    # Metal pivot screws matching laser-cut hardware.
+    for px, py in ((ax, ay), (bx, by), (sx, sy), (ex, ey), (ex + 2, ey - 20), (wx - 2, wy - 20), (wx, wy)):
+        g.parts.append(pin(px, py, 3.3))
+
+    # --- URDF kinematic skeleton overlay (dashed teal centerline S -> E -> W) ---
+    g.route([(sx, sy), (ex, ey), (wx, wy)], TEAL, dashed=True, arrow=False, width=2.0)
+
+    # Local fixed wrist frame W.
+    g.route([(wx, wy), (wx + 52, wy)], TEAL, width=1.8)
+    g.route([(wx, wy), (wx, wy - 48)], TEAL, width=1.8)
+    g.text(wx + 56, wy + 5, 'xW', 16.5, TEAL, bold=True)
+    g.text(wx - 6, wy - 51, 'zW', 16.5, TEAL, bold=True, anchor='end')
+    g.route([(wx - 5, wy), (wx + 5, wy)], INK, arrow=False, width=2.1)
+    g.route([(wx, wy - 5), (wx, wy + 5)], INK, arrow=False, width=2.1)
+
+    # Positive joint rotation arrows (q1 base yaw, q2 shoulder, q3 elbow).
+    def arc(cx, cy, rx, ry, start, end, color=BLUE):
+        angles = [math.radians(start + (end - start) * i / 20) for i in range(21)]
+        g.route([(round(cx + rx * math.cos(a), 3), round(cy + ry * math.sin(a), 3)) for a in angles], color, width=1.8)
+    arc(sx, sy, 36, 36, -88, -22)
+    arc(ex, ey, 36, 36, 8, 74)
+    arc(199, 412, 60, 12, 200, 340)
+
+    # Hardware-correspondence red badges (1-7 match Fig. 4 Right exactly).
+    callouts = [
+        (485, 198, g1x + 36, g2y + 8, 1),   # 1 geared gripper
+        (371, 200, wx + 4, wy + 12, 2),     # 2 gripper servo (blue)
+        (258, 92, ex + 20, ey - 16, 3),     # 3 scalloped elbow bell-crank & forearm
+        (282, 270, 238, 286, 4),            # 4 rear diagonal parallel link
+        (124, 294, 160, 306, 5),            # 5 blue upper-link servo + white horn
+        (292, 344, 240, 344, 6),            # 6 MG90S boom servo
+        (298, 409, 258, 409, 7),            # 7 swivel base deck & white standoffs
+    ]
+    for mx, my, tx, ty, num in callouts:
+        g.parts.append(callout_line(mx, my, tx, ty))
+    for mx, my, _, _, num in callouts:
+        g.parts.append(badge(mx, my, num))
+
+    # Labels (concise, zero overlap).
+    g.text(165, 86, 'Elbow q3', 18.5, bold=True, anchor='middle')
+    g.text(306, 341, 'Shoulder q2', 18, bold=True)
+    g.text(315, 411, 'Base yaw q1', 18, bold=True)
+    g.text(315, 434, 'Out-of-plane yaw', 16, MUTED)
+    g.text(492, 92, 'Fixed wrist W', 18, bold=True, anchor='middle')
+    g.text(588, 194, 'Gripper qG', 18, bold=True, anchor='middle')
+    g.route([(536, 189), (499, 189)], GRAY, arrow=False, width=1.4)
+
+    # Dimension bars for URDF L1 = 100 mm and L2 = 100 mm.
+    g.route([(94, ey), (94, sy)], MUTED, arrow=False, width=1.5)
+    for y in (ey, sy):
+        g.route([(85, y), (103, y)], MUTED, arrow=False, width=1.5)
+    g.text(80, 238, 'L1', 18.5, bold=True, anchor='end')
+    g.text(80, 260, f'{l1*1000:g} mm', 16.5, MUTED, anchor='end')
+    g.route([(ex, 212), (wx, 212)], MUTED, arrow=False, width=1.5)
+    for x in (ex, wx):
+        g.route([(x, 203), (x, 221)], MUTED, arrow=False, width=1.5)
+    g.text((ex + wx) / 2, 239, f'L2 = {l2*1000:g} mm', 18, bold=True, anchor='middle')
+
+    # Workspace inset (exact retained hazbot_workspace.csv samples, yaw = 0).
     workspace_path = BASE / 'data' / 'hazbot_workspace.csv'
     with workspace_path.open(newline='') as stream:
         workspace_rows = [row for row in csv.DictReader(stream)
                           if abs(float(row['base_rad'])) < 1e-12]
     assert len(workspace_rows) == 1681
-    plot_x,plot_y,plot_size = 455,244,190
-    xmin,xmax,zmin,zmax = -110,310,-55,365
-    scale_px = plot_size/(xmax-xmin)
-    assert (zmax-zmin) == (xmax-xmin)
-    # All points remain native circle geometry inside a movable vector symbol.
-    # Labels and axis lines remain native draw.io text/connectors.
-    marks=[]
-    below_count=0
+    plot_x, plot_y, plot_size = 468, 250, 182
+    xmin, xmax, zmin, zmax = -110, 310, -55, 365
+    scale_px = plot_size / (xmax - xmin)
+    assert (zmax - zmin) == (xmax - xmin)
+    marks = []
+    below_count = 0
     for row in workspace_rows:
-        x,z = 1000*float(row['wrist_x_m']),1000*float(row['wrist_z_m'])
+        x, z = 1000 * float(row['wrist_x_m']), 1000 * float(row['wrist_z_m'])
         below = int(row['below_base_ground_plane']) == 1
         assert below == (z < 0)
         below_count += int(below)
-        cx,cy = (x-xmin)*scale_px,(zmax-z)*scale_px
+        cx, cy = (x - xmin) * scale_px, (zmax - z) * scale_px
         marks.append(f'<circle cx="{cx:.5f}" cy="{cy:.5f}" r="{1.02 if below else .72}" fill="{RED if below else TEAL}" fill-opacity="{.85 if below else .58}"/>')
-    center_x=(shoulder_x*1000-xmin)*scale_px
-    center_y=(zmax-shoulder_z*1000)*scale_px
-    radius=(l1+l2)*1000*scale_px
-    bound=f'<circle cx="{center_x:.5f}" cy="{center_y:.5f}" r="{radius:.5f}" fill="none" stroke="{GRAY}" stroke-width=".85" stroke-dasharray="3 2"/>'
-    g.extra_symbols.append(f'<defs><symbol id="hazbot-wrist-envelope" viewBox="0 0 190 190">{bound}'+''.join(marks)+'</symbol></defs>')
+    center_x = (shoulder_x * 1000 - xmin) * scale_px
+    center_y = (zmax - shoulder_z * 1000) * scale_px
+    radius = (l1 + l2) * 1000 * scale_px
+    bound = f'<circle cx="{center_x:.5f}" cy="{center_y:.5f}" r="{radius:.5f}" fill="none" stroke="{GRAY}" stroke-width=".85" stroke-dasharray="3 2"/>'
+    g.extra_symbols.append(f'<defs><symbol id="hazbot-wrist-envelope" viewBox="0 0 182 182">{bound}' + ''.join(marks) + '</symbol></defs>')
     g.parts.append(f'<use href="#hazbot-wrist-envelope" x="{plot_x}" y="{plot_y}" width="{plot_size}" height="{plot_size}"/>')
-    g.text(550,231,'Wrist envelope / yaw 0',17.5,bold=True,anchor='middle')
-    # Sparse frame axes preserve a physically equal scale while keeping the
-    # intentionally small inset readable beside the arm.
-    ground_y=plot_y+(zmax-0)*scale_px
-    g.route([(plot_x,ground_y),(plot_x+plot_size,ground_y)],RED,True,arrow=False,width=.85)
-    g.route([(plot_x,plot_y),(plot_x,plot_y+plot_size),(plot_x+plot_size,plot_y+plot_size)],GRAY,arrow=False,width=1)
-    for value in (0,200):
-        tick_x=plot_x+(value-xmin)*scale_px
-        tick_y=plot_y+(zmax-value)*scale_px
-        g.route([(tick_x,434),(tick_x,438)],GRAY,arrow=False,width=1)
-        g.route([(451,tick_y),(455,tick_y)],GRAY,arrow=False,width=1)
-        g.text(tick_x,453,str(value),18.0,MUTED,anchor='middle')
-        g.text(447,tick_y+6,str(value),18.0,MUTED,anchor='end')
-    g.text(463,257,'z (mm)',18.0,MUTED)
-    g.text(682,453,'x (mm)',16.5,MUTED,anchor='end')
-    g.text(281,411,'Base yaw q1',20,bold=True)
-    g.text(281,438,'Out-of-plane yaw',18.5,MUTED)
-    g.route([(247,407),(271,407)],GRAY,arrow=False,width=1.7)
-    # Orientation indicator, deliberately separate from the modeled origin.
-    g.route([(54,421),(104,421)],GRAY,width=1.8)
-    g.route([(54,421),(54,372)],GRAY,width=1.8)
-    g.text(111,427,'xB',18.5,MUTED)
-    g.text(44,367,'zB',18.5,MUTED,anchor='end')
-    g.route([(20,460),(670,460)],PALE,arrow=False,width=1.4)
-    g.text(20,485,f'Shoulder S = ({shoulder_x*1000:g}, 0, {shoulder_z*1000:g}) mm in base_link',19,MUTED)
-    g.text(20,507,'W: fixed wrist origin (URDF kinematic reference).',19,MUTED)
+    g.text(559, 236, 'Wrist envelope / yaw 0', 17, bold=True, anchor='middle')
+    ground_y = plot_y + (zmax - 0) * scale_px
+    g.route([(plot_x, ground_y), (plot_x + plot_size, ground_y)], RED, True, arrow=False, width=.85)
+    g.route([(plot_x, plot_y), (plot_x, plot_y + plot_size), (plot_x + plot_size, plot_y + plot_size)], GRAY, arrow=False, width=1)
+    for value in (0, 200):
+        tick_x = plot_x + (value - xmin) * scale_px
+        tick_y = plot_y + (zmax - value) * scale_px
+        g.route([(tick_x, plot_y + plot_size), (tick_x, plot_y + plot_size + 4)], GRAY, arrow=False, width=1)
+        g.route([(plot_x - 4, tick_y), (plot_x, tick_y)], GRAY, arrow=False, width=1)
+        g.text(tick_x, plot_y + plot_size + 19, str(value), 16.5, MUTED, anchor='middle')
+        g.text(plot_x - 8, tick_y + 5.5, str(value), 16.5, MUTED, anchor='end')
+    g.text(plot_x - 8, plot_y + 11, 'z (mm)', 16.0, MUTED, anchor='end')
+    g.text(682, plot_y + plot_size + 19, 'x (mm)', 16.0, MUTED, anchor='end')
+
+    # Base orientation indicator (separate from modeled origin).
+    g.route([(40, 421), (86, 421)], GRAY, width=1.8)
+    g.route([(40, 421), (40, 375)], GRAY, width=1.8)
+    g.text(92, 426, 'xB', 17, MUTED)
+    g.text(32, 370, 'zB', 17, MUTED, anchor='end')
+
+    # Footer legend + URDF reference.
+    g.route([(20, 458), (670, 458)], PALE, arrow=False, width=1.4)
+    g.text(20, 481, f'Shoulder S = ({shoulder_x*1000:g}, 0, {shoulder_z*1000:g}) mm in base_link  ·  W: fixed wrist origin (URDF)', 16.2, MUTED)
+    g.route([(20, 497), (50, 497)], TEAL, dashed=True, arrow=False, width=2.0)
+    g.text(58, 502, 'URDF serial equivalent (L1, L2) overlaid on 4-bar wooden arm (1–7 match right)', 15.8, MUTED)
+
     metadata = {'source':'scripts/robot.urdf','source_sha256':sha256(urdf_path.read_bytes()).hexdigest(),
         'reference_joint_coordinates_rad':{'base_joint':0,'shoulder_joint':0,'elbow_joint':0},
         'positioning_joint_count':3,'wrist_joint_type':'fixed','gripper_channels':1,
@@ -276,19 +428,19 @@ def arm_geometry():
             'pose_count':len(workspace_rows),'below_ground_count':below_count,
             'selection':'abs(base_rad) < 1e-12','endpoint':'arm_wrist_link origin',
             'frame':'base_link','bounds_mm':{'x':[xmin,xmax],'z':[zmin,zmax]},
-            'equal_axis_scaling':True,'size_inches':[.95,.95],
+            'equal_axis_scaling':True,'size_inches':[.91,.91],
             'pose_ids':[int(row['pose_id']) for row in workspace_rows],
             'point_geometry':'Native SVG circles; vector symbol independently movable in draw.io; labels and axes are native editable cells',
             'red_points':'below the modeled base ground plane; retained, not feasibility filtered'},
-        'visual_geometry':'Source-scaled positioning segments with frame directions; pedestal and jaws schematic',
+        'visual_geometry':'4-bar wooden parallel-linkage arm (1-7 matching live photo) with URDF L1, L2 kinematic overlay',
         'rotation_arcs':'Positive joint-direction symbols, not measured joint displacements',
         'reference_is_performance_result':False}
-    return g.svg('HazBot arm source geometry, joint limits and fixed wrist endpoint',
-        'Zero-coordinate source geometry uses a vertical 100mm shoulder-to-elbow link and horizontal '
-        '100mm elbow-to-fixed-wrist link. Shoulder S is x100mm,z155mm; fixed-wrist origin W is x200mm,z255mm. '
-        'Local xW,zW and a base-axis orientation indicator are shown. A small equal-scale yaw-zero inset retains all 1681 sampled wrist origins; 67 below-ground points are red. Positive pitch arrows and base yaw '
-        'are schematic rotation directions. Exact source radian limits remain in the figure metadata and paper method. '
-        'There are three positioning axes plus a gripper channel, no active wrist, and no calibrated grasp TCP.'),metadata
+    return g.svg('HazBot arm source geometry, 4-bar linkage, joint limits and fixed wrist endpoint',
+        'Zero-coordinate source geometry overlaid on the physical four-bar parallel-linkage wooden arm (callouts 1 to 7 matching Fig. 4 right). '
+        'Uses a vertical 100mm shoulder-to-elbow boom and horizontal 100mm elbow-to-fixed-wrist forearm with parallel leveling links, '
+        'blue upper-link servo, dark boom servo, wrist gripper servo, and interlocking twin spur-gear serrated gripper. '
+        'Shoulder S is x100mm,z155mm; fixed-wrist origin W is x200mm,z255mm. '
+        'An equal-scale yaw-zero inset retains all 1681 sampled wrist origins; 67 below-ground points are red.'), metadata
 
 
 def mission_flow():

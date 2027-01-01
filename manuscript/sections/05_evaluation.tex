@@ -7,8 +7,8 @@ Table~\ref{tab:gateway} and Fig.~\ref{fig:verification_results}(a) compare the o
 \caption{Gateway and Firmware Verification: Legacy vs.\ Fixed}
 \label{tab:gateway}
 \centering\scriptsize
-\renewcommand{\arraystretch}{0.74}
-\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.81}
+\setlength{\tabcolsep}{4.0pt}
 \begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xrr@{}}
 \toprule
 Metric (offline verification) & Legacy & Fixed \\
@@ -32,8 +32,8 @@ Arm angle mapper ($5\times451$ cases) & 2,255/2,255 & 2,255/2,255 \\
 \caption{Closed-Loop Product-Automaton Verification and Fault Mutations}
 \label{tab:temporal}
 \centering\scriptsize
-\renewcommand{\arraystretch}{0.78}
-\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{0.82}
+\setlength{\tabcolsep}{3.0pt}
 \begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xrrrrrcl@{}}
 \toprule
 Model / Fault & St. & Trans. & Viol. & Dl. & SCC* & $d$ & Inv. \\
@@ -64,23 +64,22 @@ All model-checking runs are reported in Table~\ref{tab:temporal} and Fig.~\ref{f
 
 \subsection{Subsystem Envelopes, Sensor Limits, and Endurance}
 \label{sec:results_limits}
-Figure~\ref{fig:analytics} and Table~\ref{tab:kinematics} pull together the URDF, sensor, UART, and datasheet bounds. Over 68,921 poses, wrist height spans $[-0.0316,0.3549]$\,m (2,747 below ground, 3.99\%; Fig.~\ref{fig:workspace}; FK delta $6.8\times10^{-17}$\,m). Exact IK caps reach at tennis-ball height ($z=33.5$\,mm) at 0.2589\,m, covering only \textbf{9.10\%} of the $[0.255,0.285]\!\times\![-0.035,0.035]$\,m corridor (15.33\% cricket; 0\% ground). All three stop thresholds (0.270, 0.305, 0.350\,m) therefore depend on the $+0.085$\,m jaw extension.
-
-From~(\ref{eq:limits}), $\pm1$\,px pinhole jitter exceeds 15\,mm beyond $r^*=0.732$\,m ($\pm2$\,px: 0.517\,m). Host $\pm0.12$\,rad LiDAR clutter passes 50\% beyond 0.558\,m (edge $\pm2^\circ$: 1.919\,m; Fig.~\ref{fig:analytics}(b)), favoring an inward shift and depth handoff inside 0.7\,m. On the 2.41\,kg base, L293D's 2.6\,V drop ($3\!\times\!4$\,V$\to$9.4\,V) caps typical JGA25-370 (20:1--100:1) speeds at 0.130--0.731\,m/s (80\%--90\%; $\approx$1.2\,A stall = \textbf{2.0$\times$} cont.); a 15\,cm ideal stop ($a=1$\,m/s$^2$) caps speed at 0.176\,m/s. The 2\,Ah Pi~3B/X4 bank (7.4\,Wh, 5\,W, 3.7\,V) gives 1.18--1.33\,h (16.0\% of the 7.40--8.33\,h arm bank); an assumed 2\,Ah 12\,V wheel pack gives 1.33\,h at 1.20\,A (80\%; Fig.~\ref{fig:analytics}(c): 2--2.6\,Ah).
-
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{hazbot_subsystem_analytics.pdf}
 \caption{Subsystem analytical, datasheet, and artifact profiles. (a)~URDF wrist reach vs.\ corridor $[0.255,0.285]$\,m and stops. (b)~Pinhole ($\pm1,\pm2$\,px; 1.5\,cm limit) and $\pm0.12$\,rad LiDAR clutter. (c)~3-rail endurance (80\%--90\%, 3.7\,V; *2--2.6\,Ah). (d)~\code{test\_first\_map.pgm} ($82\!\times\!83$, 0.050\,m/px; \% rounded).}
 \label{fig:analytics}
 \end{figure*}
+Figure~\ref{fig:analytics} and Table~\ref{tab:kinematics} pull together the URDF, sensor, UART, and datasheet bounds. Over 68,921 poses, wrist height spans $[-0.0316,0.3549]$\,m (2,747 below ground, 3.99\%; Fig.~\ref{fig:workspace}; FK delta $6.8\times10^{-17}$\,m). Exact IK caps reach at tennis-ball height ($z=33.5$\,mm) at 0.2589\,m, covering only \textbf{9.10\%} of the $[0.255,0.285]\!\times\![-0.035,0.035]$\,m corridor (15.33\% cricket; 0\% ground). All three stop thresholds (0.270, 0.305, 0.350\,m) therefore depend on the $+0.085$\,m jaw extension.
+
+From~(\ref{eq:limits}), $\pm1$\,px pinhole jitter exceeds 15\,mm beyond $r^*=0.732$\,m ($\pm2$\,px: 0.517\,m). Host $\pm0.12$\,rad LiDAR clutter passes 50\% beyond 0.558\,m (edge $\pm2^\circ$: 1.919\,m; Fig.~\ref{fig:analytics}(b)), favoring an inward shift and depth handoff inside 0.7\,m. On the 2.41\,kg base, L293D's 2.6\,V drop ($3\!\times\!4$\,V$\to$9.4\,V) caps typical JGA25-370 (20:1--100:1) speeds at 0.130--0.731\,m/s (80\%--90\%; $\approx$1.2\,A stall = \textbf{2.0$\times$} cont.); a 15\,cm ideal stop ($a=1$\,m/s$^2$) caps speed at 0.176\,m/s. The 2\,Ah Pi~3B/X4 bank (7.4\,Wh, 5\,W, 3.7\,V) gives 1.18--1.33\,h (16.0\% of the 7.40--8.33\,h arm bank); an assumed 2\,Ah 12\,V wheel pack gives 1.33\,h at 1.20\,A (80\%; Fig.~\ref{fig:analytics}(c): 2--2.6\,Ah).
 
 \begin{table}[t]
 \caption{Subsystem Limits, Datasheet Bounds, and Benchmark Status}
 \label{tab:kinematics}
 \centering\scriptsize
-\renewcommand{\arraystretch}{0.74}
-\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.77}
+\setlength{\tabcolsep}{4.0pt}
 \begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedleft\arraybackslash}p{2.95cm}@{}}
 \toprule
 \multicolumn{2}{@{}l}{\textit{Offline kinematics, perception, UART, and drive bounds}} \\
